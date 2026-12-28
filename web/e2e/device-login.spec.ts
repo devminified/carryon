@@ -4,7 +4,9 @@ import { signInAsSeedUser } from './auth-helpers';
 // Issue #62. The GitHub leg can't be driven from here (see auth-helpers.ts),
 // so this covers the page up to the redirect, and the callback's refusal.
 const SUPABASE_URL = 'http://127.0.0.1:54421';
-const ANON_KEY = 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH';
+// The self-hosted CI job runs against its own stack with a different key.
+const ANON_KEY =
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH';
 
 async function startDeviceLogin(): Promise<string> {
   const res = await fetch(`${SUPABASE_URL}/functions/v1/start-device-login`, {
