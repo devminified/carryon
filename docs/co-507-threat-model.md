@@ -93,6 +93,14 @@ Getting this right took three real, verified iterations, not a guess shipped unt
 
 **Test:** `internal/pull/launch_test.go`'s existing arg-string assertion (re-purposed here as a real security regression test, not newly written for this review); a real browser test (Playwright, Chromium) against the actual running app confirming the CSP doesn't break the app while verifying the specific headers are present on every response.
 
+## Added for issue #62: device-code phishing
+
+**Threat (Spoofing):** an attacker runs `carryon login --device`, sends a developer the code and asks them to approve it. Approval gives the attacker's machine a session as that developer.
+
+**Mitigation:** the code is typed, never pre-filled from a link; the page shows the requesting machine's name and says approving signs that machine in as you; `/device/callback` does nothing without the cookie set by the Approve click; a pending login expires in 10 minutes and takes one approval; no token is stored server-side.
+
+**Residual risk:** none of this stops a developer who follows a convincing message and approves anyway. The machine name is chosen by the requester, so it proves nothing. The per-address limit on new requests trusts `x-forwarded-for` and only slows abuse.
+
 ## Tool-run results
 
 | Tool | Result | Detail |

@@ -58,6 +58,7 @@ carryon/
 │       ├── register-fork/             creates the sessions row for a pulled/forked session (CO-208) — not in Doc's original RPC list, see edge-functions.md
 │       ├── get-config/                 server-configurable redaction rule overrides (CO-301) — not in Doc's original RPC list, see edge-functions.md
 │       ├── register-snapshot/
+│       ├── start-device-login/, poll-device-login/, get-device-login/, approve-device-login/   `carryon login --device` (issue #62)
 │       ├── get-consent/                 the current data notice and whether the caller accepted it (CO-309)
 │       ├── record-consent/              records the caller's acceptance (CO-309)
 │       ├── sign-snapshot-bundle/       signs the upload URL for register-snapshot's git-bundle fallback (CO-202)
@@ -85,6 +86,7 @@ carryon/
 │   └── src/
 │       ├── app/                        routes — THIN, no business logic
 │       │   ├── (auth)/login/page.tsx
+│       │   ├── device/{page.tsx,callback/route.ts}  approve a `carryon login --device` code (issue #62)
 │       │   ├── auth/callback/route.ts  exchanges the GitHub OAuth code for a session (CO-401)
 │       │   ├── (dashboard)/
 │       │   │   ├── layout.tsx          auth-gated shell: top bar, project switcher, user menu (CO-401)

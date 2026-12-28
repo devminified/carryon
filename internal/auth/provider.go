@@ -5,8 +5,8 @@
 // Login is a loopback-redirect PKCE flow against Supabase Auth's GitHub
 // provider — not GitHub's own device flow. See .claude/rules/auth.md for
 // why: Supabase Auth's GitHub sign-in is browser-redirect only, with no
-// native device-flow support. A device-flow UX (`login --device`, for
-// headless/SSH machines) is a deliberate follow-up, not built here.
+// native device-flow support. `login --device` (device.go) gives machines
+// with no browser a code-and-URL flow over the same sign-in.
 package auth
 
 import (

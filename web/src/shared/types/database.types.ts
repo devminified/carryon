@@ -281,6 +281,48 @@ export type Database = {
           },
         ]
       }
+      device_logins: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          auth_code: string | null
+          code_challenge: string
+          created_at: string
+          device_secret_hash: string
+          expires_at: string
+          hostname: string
+          id: string
+          ip_hash: string
+          user_code: string
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          auth_code?: string | null
+          code_challenge: string
+          created_at?: string
+          device_secret_hash: string
+          expires_at?: string
+          hostname: string
+          id?: string
+          ip_hash: string
+          user_code: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          auth_code?: string | null
+          code_challenge?: string
+          created_at?: string
+          device_secret_hash?: string
+          expires_at?: string
+          hostname?: string
+          id?: string
+          ip_hash?: string
+          user_code?: string
+        }
+        Relationships: []
+      }
       observability_alert_state: {
         Row: {
           alert_key: string
@@ -734,6 +776,7 @@ export type Database = {
           total_bytes: number
         }[]
       }
+      purge_expired_device_logins: { Args: never; Returns: undefined }
       purge_stale_heartbeats: { Args: never; Returns: undefined }
       search_sessions: {
         Args: {

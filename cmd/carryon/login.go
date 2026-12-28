@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -17,11 +18,13 @@ import (
 )
 
 func newLoginCmd() *cobra.Command {
-	return &cobra.Command{
+	cmd := &cobra.Command{
 		Use:   "login",
 		Short: "Log in with GitHub",
 		RunE:  runLogin,
 	}
+	cmd.Flags().Bool("device", false, "sign in by approving a code on another device (SSH and headless machines)")
+	return cmd
 }
 
 func newLogoutCmd() *cobra.Command {
@@ -65,7 +68,16 @@ func runLogin(cmd *cobra.Command, args []string) error {
 		}
 	}
 
-	if err := provider.Login(cmd.Context()); err != nil {
+	login := provider.Login
+	if device, _ := cmd.Flags().GetBool("device"); device {
+		login = func(ctx context.Context) error {
+			return provider.LoginDevice(ctx, func(url, code string) {
+				_, _ = fmt.Fprintf(cmd.OutOrStdout(),
+					"On any device, open %s\nand enter this code: %s\n\nWaiting for approval… (Ctrl-C to cancel)\n", url, code)
+			})
+		}
+	}
+	if err := login(cmd.Context()); err != nil {
 		return fmt.Errorf("login failed: %w", err)
 	}
 
