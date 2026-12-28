@@ -50,6 +50,7 @@ carryon/
 │       ├── register-session/
 │       ├── register-chunk/
 │       ├── confirm-chunk/
+│       ├── check-signup-org/           Supabase Auth's "before user created" hook (issue #63): limits new accounts to one GitHub org; see auth.md
 │       ├── end-session/
 │       ├── get-manifest/
 │       ├── list-sessions/             backs `carryon ls` (CO-204) — not in Doc's original RPC list, see edge-functions.md

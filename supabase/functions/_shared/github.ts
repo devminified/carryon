@@ -149,3 +149,48 @@ export async function realListTeamMembers(
   );
   return await listTeamMembers(installationToken, teamId);
 }
+
+/** Whether a GitHub login belongs to an org, checked with the App's own
+ * installation token (needs only `Members: Read-only`). GitHub answers
+ * 204 for a member and 404 for a non-member; anything else throws, so a
+ * caller can't mistake an outage or a missing permission for an answer. */
+export async function isOrgMember(
+  installationToken: string,
+  org: string,
+  login: string,
+): Promise<boolean> {
+  const res = await fetch(
+    `${GITHUB_API}/orgs/${encodeURIComponent(org)}/members/${
+      encodeURIComponent(login)
+    }`,
+    {
+      // A 302 means the token can't see the org's members — an error
+      // here, never a redirect worth following.
+      redirect: "manual",
+      headers: {
+        Authorization: `Bearer ${installationToken}`,
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+      },
+    },
+  );
+  await res.body?.cancel();
+  if (res.status === 204) return true;
+  if (res.status === 404) return false;
+  throw new Error(`isOrgMember: GitHub returned ${res.status}`);
+}
+
+export async function realIsOrgMember(
+  org: string,
+  login: string,
+): Promise<boolean> {
+  const appJWT = signAppJWT(
+    Deno.env.get("GITHUB_APP_ID")!,
+    Deno.env.get("GITHUB_APP_PRIVATE_KEY")!,
+  );
+  const installationToken = await getInstallationToken(
+    appJWT,
+    Deno.env.get("GITHUB_APP_INSTALLATION_ID")!,
+  );
+  return await isOrgMember(installationToken, org, login);
+}
