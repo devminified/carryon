@@ -36,6 +36,8 @@ The named RPCs: `register-session`, `register-chunk`, `confirm-chunk`, `end-sess
 
 `delete-session` (CO-307) is `carryon admin delete <sid> --reason`'s backend — an immediate, explicit single-session delete, admin-only, with a mandatory reason recorded in `audit_log` as the only remaining record. Unlike most functions in this list, its actual `sessions` row delete runs as the **caller** (`callerClient`), not the service role — CO-302's own `admins_can_delete_sessions` RLS policy was written with this function in mind (see that policy's own comment), so RLS is the real enforcement for that one write, the same architecture shift `list-sessions`/`get-manifest`/`register-fork` already made. The earlier manual role check still has to run first regardless, since removing the session's Storage objects has no RLS to lean on at all.
 
+`get-consent` and `record-consent` (CO-309) back `carryon login`'s data notice. Both run as the caller, so `consents`' RLS is the enforcement; `record-consent` returns 409 if the version the developer read is no longer current. Separately, every function that accepts session content (`register-chunk`, `register-snapshot`, `sign-snapshot-bundle`) calls `_shared/consent.ts`'s `refuseWithoutConsent()` and answers 403 `consent_required`, which the agent treats as retryable. A new upload path must call it too.
+
 ## Contract
 
 ```ts

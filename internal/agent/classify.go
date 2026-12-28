@@ -41,6 +41,11 @@ func ClassifyError(err error) error {
 	}
 	var apiErr *api.Error
 	if errors.As(err, &apiErr) {
+		// CO-309: a 403 that fixes itself once the developer accepts the
+		// data policy, so keep retrying.
+		if apiErr.Code == api.CodeConsentRequired {
+			return err
+		}
 		switch apiErr.StatusCode {
 		case http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound:
 			return fmt.Errorf("%w: %w", err, ErrFatal)

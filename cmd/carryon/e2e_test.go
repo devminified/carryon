@@ -219,6 +219,7 @@ func TestPullEndToEndAgainstLocalSupabase(t *testing.T) {
 
 	ctx := context.Background()
 	client := api.NewClient(e2eAPIURL, e2eAnonKey)
+	e2eAcceptConsent(t, client, aliToken)
 
 	// --- real git fixtures: a bare "remote", ali's clone with a commit ---
 	root := t.TempDir()

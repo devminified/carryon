@@ -10,6 +10,7 @@ This is the operator guide for `make loadtest` / `cmd/carryon-loadtest`. The too
 ## Running the real scenario
 
 1. **Provision 50 real staging accounts ahead of time.** This tool never creates an account — same reasoning as every other one-time external auth setup in this codebase (`auth.md`'s GitHub OAuth App / GitHub App sections). Use Supabase Auth's admin API (or the Studio UI) against `carryon-staging` to create 50 real users with known email/password pairs.
+   Each account must also have accepted the current data policy (CO-309), or its uploads are refused. Log in as each and call the `record-consent` function with `{"policyVersion": <current>}`.
 2. **Register (or reuse) one project on staging**, and grant each of the 50 accounts at least `resumer` role on it — the first account can be the project's admin (`register-project` makes its caller admin automatically); grant the rest directly, the same way an admin would via the web app's admin console (`auth.md`'s role table).
 3. **Write a credentials file**: a JSON array of `{"email": "...", "password": "..."}`, one per account.
 4. **Decide the run is wanted.** This is the point to actually stop and think about it — not a formality. Confirm:

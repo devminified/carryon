@@ -27,6 +27,7 @@
 // are still enforced here from the caller's own JWT.
 
 import { z } from "npm:zod@4.6.7";
+import { refuseWithoutConsent } from "../_shared/consent.ts";
 import { errorResponse, json } from "../_shared/http.ts";
 import { memberRole } from "../_shared/membership.ts";
 import { bundleObjectKey } from "../_shared/snapshots.ts";
@@ -105,6 +106,9 @@ export async function handle(
   if (!role) {
     return errorResponse(403, "forbidden");
   }
+
+  const refusal = await refuseWithoutConsent(admin, user.id);
+  if (refusal) return refusal;
 
   let objectKey: string | null = null;
   if (!input.wipRef) {

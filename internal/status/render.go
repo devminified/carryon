@@ -37,6 +37,10 @@ func Render(r Report, now time.Time) string {
 		b.WriteString("Agent: not running — run `carryon install`, or start it with `carryon agent`.\n")
 	}
 
+	if r.ConsentRequired {
+		b.WriteString("Uploads are held: data policy not accepted — run `carryon login`.\n")
+	}
+
 	if len(r.Sessions) > 0 {
 		b.WriteString("\nSessions:\n")
 		writeSessionTable(&b, r.Sessions, now)

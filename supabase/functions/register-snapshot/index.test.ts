@@ -8,6 +8,7 @@ function fakeUser(id = "u1"): any {
 
 function fakeDeps(opts: {
   user?: unknown;
+  consented?: boolean;
   // deno-lint-ignore no-explicit-any
   session?: { data?: any; error?: any };
   // deno-lint-ignore no-explicit-any
@@ -25,6 +26,8 @@ function fakeDeps(opts: {
     requireUser: () => Promise.resolve(opts.user as never),
     adminClient: () =>
       ({
+        rpc: () =>
+          Promise.resolve({ data: opts.consented ?? true, error: null }),
         from(table: string) {
           if (table === "sessions") {
             return {
@@ -246,4 +249,13 @@ Deno.test("surfaces an upsert failure as 500", async () => {
 
   const res = await handle(req(validBody()), deps);
   assertEquals(res.status, 500);
+});
+
+Deno.test("CO-309: refuses a member with no current consent", async () => {
+  const res = await handle(
+    req(validBody()),
+    fakeDeps({ user: fakeUser("u1"), consented: false }),
+  );
+  assertEquals(res.status, 403);
+  assertEquals((await res.json()).error, "consent_required");
 });

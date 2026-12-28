@@ -48,6 +48,7 @@ func TestAdminDeleteSessionEndToEnd(t *testing.T) {
 
 	ctx := context.Background()
 	client := api.NewClient(e2eAPIURL, e2eAnonKey)
+	e2eAcceptConsent(t, client, aliToken)
 
 	proj, err := client.RegisterProject(ctx, aliToken, "e2e-admin-delete-test", "github.com/devminified/e2e-admin-delete-test")
 	if err != nil {

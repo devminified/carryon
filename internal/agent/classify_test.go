@@ -3,6 +3,7 @@ package agent
 import (
 	"errors"
 	"fmt"
+	"net/http"
 	"testing"
 
 	"github.com/devminified/carryon/internal/api"
@@ -59,5 +60,12 @@ func TestClassifyErrorGenericNetworkFailureIsRetryable(t *testing.T) {
 	got := ClassifyError(err)
 	if errors.Is(got, ErrFatal) {
 		t.Error("ClassifyError() marked a generic network failure as fatal, want retryable")
+	}
+}
+
+func TestClassifyErrorKeepsConsentRequiredRetryable(t *testing.T) {
+	err := &api.Error{StatusCode: http.StatusForbidden, Code: api.CodeConsentRequired}
+	if errors.Is(ClassifyError(err), ErrFatal) {
+		t.Error("consent_required must be retryable (CO-309)")
 	}
 }

@@ -154,3 +154,10 @@ func TestRenderBlocked(t *testing.T) {
 		t.Errorf("Render() missing the skipped repo itself:\n%s", got)
 	}
 }
+
+func TestRenderShowsUploadsHeldForConsent(t *testing.T) {
+	got := Render(Report{LoggedIn: true, ConsentRequired: true}, time.Now())
+	if !strings.Contains(got, "Uploads are held") {
+		t.Errorf("Render() = %q, want the held-uploads line", got)
+	}
+}

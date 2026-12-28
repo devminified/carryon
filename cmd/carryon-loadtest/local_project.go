@@ -35,6 +35,22 @@ func provisionLocalProject(ctx context.Context, apiURL, anonKey, dbURL string, c
 	}
 
 	client := api.NewClientWithHTTP(apiURL, anonKey, httpClient)
+
+	// CO-309: uploads are refused without consent. These are local seed
+	// accounts; real staging accounts accept through `carryon login`.
+	for _, c := range creds {
+		token, err := passwordGrantForProvisioning(ctx, apiURL, anonKey, c, httpClient)
+		if err != nil {
+			return "", nil, fmt.Errorf("signing in as %s: %w", c.Email, err)
+		}
+		current, err := client.GetConsent(ctx, token)
+		if err != nil {
+			return "", nil, fmt.Errorf("reading the data policy for %s: %w", c.Email, err)
+		}
+		if err := client.RecordConsent(ctx, token, current.PolicyVersion); err != nil {
+			return "", nil, fmt.Errorf("accepting the data policy for %s: %w", c.Email, err)
+		}
+	}
 	remote, err := project.NormalizeRemote(fmt.Sprintf("file://localhost/tmp/carryon-loadtest-%d.git", time.Now().UnixNano()))
 	if err != nil {
 		return "", nil, fmt.Errorf("normalizing a throwaway remote: %w", err)

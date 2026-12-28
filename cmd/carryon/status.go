@@ -11,6 +11,7 @@ import (
 
 	"github.com/devminified/carryon/internal/auth"
 	"github.com/devminified/carryon/internal/config"
+	"github.com/devminified/carryon/internal/consent"
 	"github.com/devminified/carryon/internal/status"
 )
 
@@ -49,6 +50,7 @@ func runStatus(cmd *cobra.Command, jsonOutput bool) error {
 		SkippedPath:     filepath.Join(carryonDir, "skipped-repos.json"),
 		StateDir:        filepath.Join(carryonDir, "state"),
 		SnapshotDir:     filepath.Join(carryonDir, "snapshot-state"),
+		ConsentPath:     filepath.Join(carryonDir, consent.MarkerFile),
 	}
 
 	report := status.Gather(cmd.Context(), cfg.APIURL, provider, paths)

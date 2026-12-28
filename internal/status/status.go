@@ -42,6 +42,9 @@ type Report struct {
 	Agent        AgentInfo     `json:"agent"`
 	Sessions     []SessionInfo `json:"sessions"`
 	SkippedRepos []string      `json:"skipped_repos"`
+	// ConsentRequired (CO-309) is true while the agent is holding uploads
+	// until the developer accepts the data policy.
+	ConsentRequired bool `json:"consent_required"`
 }
 
 // UserInfo is who's logged in. nil on Report when LoggedIn is false, or
@@ -93,6 +96,7 @@ type Paths struct {
 	SkippedPath     string // ~/.carryon/skipped-repos.json
 	StateDir        string // ~/.carryon/state
 	SnapshotDir     string // ~/.carryon/snapshot-state
+	ConsentPath     string // ~/.carryon/consent-required
 }
 
 // Gather assembles a Report. It never returns an error — every source
@@ -133,6 +137,10 @@ func Gather(ctx context.Context, backendURL string, authChecker AuthChecker, pat
 
 	skipped, _ := filter.LoadSkipped(paths.SkippedPath)
 	report.SkippedRepos = skipped.Repos
+
+	if _, err := os.Stat(paths.ConsentPath); err == nil {
+		report.ConsentRequired = true
+	}
 
 	return report
 }

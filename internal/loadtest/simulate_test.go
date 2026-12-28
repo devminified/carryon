@@ -57,8 +57,22 @@ func TestRunEndToEndAgainstLocalSupabase(t *testing.T) {
 	if err != nil {
 		t.Fatalf("password grant for ali: %v", err)
 	}
+	saraToken, err := passwordGrant(ctx, ltAPIURL, ltAnonKey, ltSaraEmail, ltPassword, httpClient)
+	if err != nil {
+		t.Fatalf("password grant for sara: %v", err)
+	}
 
 	client := api.NewClientWithHTTP(ltAPIURL, ltAnonKey, httpClient)
+	// CO-309: uploads are refused without consent.
+	for _, token := range []string{aliToken, saraToken} {
+		current, err := client.GetConsent(ctx, token)
+		if err != nil {
+			t.Fatalf("GetConsent: %v", err)
+		}
+		if err := client.RecordConsent(ctx, token, current.PolicyVersion); err != nil {
+			t.Fatalf("RecordConsent: %v", err)
+		}
+	}
 	remote, err := project.NormalizeRemote(fmt.Sprintf("file://localhost/tmp/carryon-loadtest-%d.git", time.Now().UnixNano()))
 	if err != nil {
 		t.Fatalf("NormalizeRemote: %v", err)
