@@ -38,6 +38,8 @@ The named RPCs: `register-session`, `register-chunk`, `confirm-chunk`, `end-sess
 
 `get-consent` and `record-consent` (CO-309) back `carryon login`'s data notice. Both run as the caller, so `consents`' RLS is the enforcement; `record-consent` returns 409 if the version the developer read is no longer current. Separately, every function that accepts session content (`register-chunk`, `register-snapshot`, `sign-snapshot-bundle`) calls `_shared/consent.ts`'s `refuseWithoutConsent()` and answers 403 `consent_required`, which the agent treats as retryable. A new upload path must call it too.
 
+`check-signup-org` (issue #63) is Supabase Auth's "before user created" hook, not an RPC any client calls. No user JWT (`verify_jwt = false`): it verifies the hook's Standard Webhooks signature instead. It touches no table. See `auth.md` for what it enforces and how to turn it on.
+
 ## Contract
 
 ```ts

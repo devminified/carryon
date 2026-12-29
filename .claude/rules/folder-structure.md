@@ -51,6 +51,7 @@ carryon/
 │       ├── register-session/
 │       ├── register-chunk/
 │       ├── confirm-chunk/
+│       ├── check-signup-org/           Supabase Auth's "before user created" hook (issue #63): limits new accounts to one GitHub org; see auth.md
 │       ├── end-session/
 │       ├── get-manifest/
 │       ├── list-sessions/             backs `carryon ls` (CO-204) — not in Doc's original RPC list, see edge-functions.md
@@ -95,6 +96,7 @@ carryon/
 │       ├── modules/                    vertical slices, one per domain
 │       │   ├── auth/                   sign-in form, user menu, sign-out action (CO-401) — no types.ts/schemas.ts of its own yet, nothing non-trivial to type beyond what shared/lib/auth.ts already exports
 │       │   │   ├── data/actions.ts     signOut() — a 'use server' function bound straight to a <form action={...}>, not a table mutation; see layers.md's note on why ui/ may import this but not data/queries.ts
+│       │   │   ├── lib/sign-in-error.ts  which sign-in errors the callback may show (issue #63): only check-signup-org's own messages
 │       │   │   └── ui/{login-form,user-menu}.tsx
 │       │   ├── sessions/
 │       │   │   ├── types.ts, schemas.ts  schemas.ts (CO-405): renameSessionSchema/pinSessionSchema — mirrors rename-session's own Zod bounds, see edge-functions.md
