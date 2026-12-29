@@ -10,6 +10,8 @@ Four runtimes, one CI run per PR. This mirrors Doc's "CI on every pull request" 
 - **Redaction corpus tests** (`internal/redact`) — every rule-set change needs a positive case (it fires) and a negative case (it doesn't over-fire). See `redaction.md`.
 - **Chaos tests** (CO-112, CO-505) for crash/offline/reboot durability (NFR-04) — kill the agent mid-upload, mid-write, and assert no lost bytes and a byte-identical rebuild.
 
+The `macos-latest` leg of the `test` job runs on a self-hosted Mac (runner label `carryon-mac`), not a GitHub-hosted runner. That Mac is Intel, so arm64 macOS is cross-compiled but not tested. If the Mac is off, the check stays queued. The repo is public: keep fork workflow approval at "all external contributors", and read a fork's changes before approving its run.
+
 ## Database
 
 - `supabase db lint`, then apply all migrations to a fresh database.
