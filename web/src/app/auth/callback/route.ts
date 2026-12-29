@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { signInErrorMessage } from '@/modules/auth/lib/sign-in-error';
 import { createClient } from '@/shared/lib/supabase/server';
 
 export async function GET(request: NextRequest) {
@@ -14,7 +15,6 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  return NextResponse.redirect(
-    `${origin}/login?error=${encodeURIComponent('Sign-in failed. Try again.')}`,
-  );
+  const message = signInErrorMessage(searchParams.get('error_description'));
+  return NextResponse.redirect(`${origin}/login?error=${encodeURIComponent(message)}`);
 }

@@ -19,7 +19,15 @@ Supabase Auth's GitHub provider needs a GitHub OAuth App — create one under th
 - Put the Client ID and Secret in `SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID` / `SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET` (see `.env.example`) for local dev, and in each cloud project's Auth provider settings for staging/production.
 - `supabase/config.toml`'s `auth.additional_redirect_urls` includes `http://127.0.0.1:**` — verified against a live local instance that Supabase Auth's redirect-URL allowlist does support this wildcard (despite the config comment saying "exact URLs"), which is what lets the CLI's loopback server use a different random port on every run without reconfiguring anything.
 
-**Not yet built:** restricting signups to the `devminified` GitHub org (anyone with a GitHub account can currently create a Carryon account — fine for now since RLS means a non-member sees nothing, but tracked as a follow-up: a Supabase Auth "before user created" hook checking org membership).
+**Restricting signups to one GitHub org (issue #63).** Supabase Auth's "before user created" hook calls the `check-signup-org` Edge Function, which rejects a new account unless it comes from GitHub and belongs to the org in `ALLOWED_GITHUB_ORG`. Unset means no restriction. Membership is read with the GitHub App below. Once set, every failure rejects the signup. Accounts that already exist, and accounts made with the admin API, are never checked.
+
+To turn it on in a cloud project (the deploy workflows don't push auth config):
+
+1. Set the `GITHUB_APP_*` secrets (below) and `ALLOWED_GITHUB_ORG`.
+2. In the dashboard, under Authentication → Hooks, add a "Before user created" HTTPS hook pointing at `{SUPABASE_URL}/functions/v1/check-signup-org`, and generate its secret.
+3. Set that same value as `SIGNUP_HOOK_SECRET`.
+
+The self-hosted stack doesn't support this yet: its pinned GoTrue (v2.174.0) accepts the hook's configuration but never calls it from signup.
 
 ## GitHub App setup (external, one-time, CO-303)
 
