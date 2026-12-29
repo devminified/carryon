@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { ManifestChunk } from '../lib/fetch-transcript';
 import { Button } from '@/shared/ui/button';
 import { TranscriptView } from './transcript-view';
@@ -41,14 +42,15 @@ function SubagentSection({
 }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="border-border rounded border">
+    <div className="border-border bg-card overflow-hidden rounded-lg border">
       <Button
         type="button"
         variant="ghost"
         onClick={() => setOpen((v) => !v)}
-        className="h-auto w-full justify-start gap-2 rounded-none px-2 py-1.5 text-sm font-normal"
+        aria-expanded={open}
+        className="h-auto w-full justify-start gap-2 rounded-none px-3 py-2 text-sm font-normal"
       >
-        <span aria-hidden="true">{open ? '▾' : '▸'}</span>
+        {open ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" />}
         Subagent: {streamId}
       </Button>
       {open && (

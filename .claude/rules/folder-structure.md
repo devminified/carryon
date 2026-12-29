@@ -124,7 +124,7 @@ carryon/
 │       │   ├── types/{database.types.ts, auth.ts, common.ts}  # database.types.ts is generated — DO NOT EDIT
 │       │   ├── lib/{supabase/{client,server,admin}.ts, format/, auth.ts, utils.ts, edge-function.ts}  edge-function.ts (CO-403): server-side caller for Edge Functions outside the RLS-scoped table reads most of this app uses — same apikey/Authorization headers internal/api.Client.post uses
 │       │   ├── node-builtin-stub.js    empty fs/path shim for zstd-codec's Emscripten bundle (CO-403) — see next.config.ts's turbopack.resolveAlias comment; not a real polyfill, the Node-only code path it stands in for is dead in a browser
-│       │   └── ui/                     reusable presentational components, shadcn generated code
+│       │   └── ui/                     reusable presentational components, shadcn generated code; page-header, empty-state, native-select, table-card and rail-link are the app's own shared pieces (ui.md)
 │       └── proxy.ts                    auth refresh, route protection — Next.js 16 renamed middleware.ts to proxy.ts (same mechanism); see node_modules/next/dist/docs/.../middleware.md. Also the real 404 enforcement for /p/[project], /sessions/[id], and /admin/* (CO-402/403/410) — see auth.md's "404 gotcha"
 │
 ├── docs/                                long-form specs, requirements, decisions — e.g. docs/co-302-role-matrix.md

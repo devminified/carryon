@@ -1,3 +1,6 @@
+import { EmptyState } from '@/shared/ui/empty-state';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table';
+import { TableCard } from '@/shared/ui/table-card';
 import { formatRelativeTime } from '@/shared/lib/format/date';
 import { formatBytes } from '@/shared/lib/format/bytes';
 import { Badge } from '@/shared/ui/badge';
@@ -9,10 +12,8 @@ const STATUS_LABEL: Record<HeartbeatWithLogin['status'], string> = {
   offline: 'Offline',
 };
 
-// Badge is RSC-safe (no 'use client' in its generated source) — unlike
-// Table, which is, so this Server Component keeps its plain <table>
-// (see this ticket's own "no new client boundary" testing point) but
-// still gets Badge for this one status indicator.
+// Badge and Table are both RSC-safe (no 'use client'), so this stays a
+// Server Component.
 const STATUS_CLASS: Record<HeartbeatWithLogin['status'], string> = {
   online: 'bg-success/10 text-success dark:bg-success/20',
   stale: 'bg-warning/10 text-warning dark:bg-warning/20',
@@ -21,7 +22,7 @@ const STATUS_CLASS: Record<HeartbeatWithLogin['status'], string> = {
 
 export function AgentsTable({ heartbeats }: { heartbeats: HeartbeatWithLogin[] }) {
   if (heartbeats.length === 0) {
-    return <p className="text-muted-foreground mt-4 text-sm">No agent has checked in yet.</p>;
+    return <EmptyState className="mt-4">No agent has checked in yet.</EmptyState>;
   }
 
   // A Server Component renders exactly once, server-side — computing
@@ -30,48 +31,50 @@ export function AgentsTable({ heartbeats }: { heartbeats: HeartbeatWithLogin[] }
   const now = new Date();
 
   return (
-    <table className="mt-4 w-full text-left text-sm">
-      <thead>
-        <tr className="border-border border-b text-xs font-medium">
-          <th className="py-2">Developer</th>
-          <th className="py-2">Machine</th>
-          <th className="py-2">OS</th>
-          <th className="py-2">Version</th>
-          <th className="py-2">Last check-in</th>
-          <th className="py-2">Last upload</th>
-          <th className="py-2">Bytes behind</th>
-          <th className="py-2">Blocked sessions</th>
-          {/* CO-504: counts since the last heartbeat, not an all-time
+    <TableCard className="mt-4">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Developer</TableHead>
+            <TableHead>Machine</TableHead>
+            <TableHead>OS</TableHead>
+            <TableHead>Version</TableHead>
+            <TableHead>Last check-in</TableHead>
+            <TableHead>Last upload</TableHead>
+            <TableHead>Bytes behind</TableHead>
+            <TableHead>Blocked sessions</TableHead>
+            {/* CO-504: counts since the last heartbeat, not an all-time
               total — see internal/upload.Uploader.TakeCounts' own
               doc comment. */}
-          <th className="py-2">Errors</th>
-          <th className="py-2">Redactions</th>
-          <th className="py-2">Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        {heartbeats.map((h) => (
-          <tr key={`${h.user_id}-${h.machine_id}`} className="border-border border-b">
-            <td className="py-2">{h.login ?? h.user_id}</td>
-            <td className="py-2">{h.hostname}</td>
-            <td className="py-2">{h.os ?? '—'}</td>
-            <td className="py-2">{h.version}</td>
-            <td className="py-2" title={h.last_seen_at}>
-              {formatRelativeTime(h.last_seen_at, now)}
-            </td>
-            <td className="py-2" title={h.last_upload_at ?? undefined}>
-              {h.last_upload_at ? formatRelativeTime(h.last_upload_at, now) : '—'}
-            </td>
-            <td className="py-2">{formatBytes(h.bytes_behind)}</td>
-            <td className="py-2">{h.blocked_sessions}</td>
-            <td className="py-2">{h.upload_errors}</td>
-            <td className="py-2">{h.redactions_applied}</td>
-            <td className="py-2">
-              <Badge className={STATUS_CLASS[h.status]}>{STATUS_LABEL[h.status]}</Badge>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+            <TableHead>Errors</TableHead>
+            <TableHead>Redactions</TableHead>
+            <TableHead>Status</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {heartbeats.map((h) => (
+            <TableRow key={`${h.user_id}-${h.machine_id}`}>
+              <TableCell>{h.login ?? h.user_id}</TableCell>
+              <TableCell>{h.hostname}</TableCell>
+              <TableCell>{h.os ?? '—'}</TableCell>
+              <TableCell>{h.version}</TableCell>
+              <TableCell title={h.last_seen_at}>
+                {formatRelativeTime(h.last_seen_at, now)}
+              </TableCell>
+              <TableCell title={h.last_upload_at ?? undefined}>
+                {h.last_upload_at ? formatRelativeTime(h.last_upload_at, now) : '—'}
+              </TableCell>
+              <TableCell>{formatBytes(h.bytes_behind)}</TableCell>
+              <TableCell>{h.blocked_sessions}</TableCell>
+              <TableCell>{h.upload_errors}</TableCell>
+              <TableCell>{h.redactions_applied}</TableCell>
+              <TableCell>
+                <Badge className={STATUS_CLASS[h.status]}>{STATUS_LABEL[h.status]}</Badge>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableCard>
   );
 }

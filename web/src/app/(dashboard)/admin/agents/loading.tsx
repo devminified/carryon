@@ -1,3 +1,5 @@
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table';
+import { TableCard } from '@/shared/ui/table-card';
 import { AdminPageShell } from '@/modules/admin/ui/admin-page-shell';
 import { Skeleton } from '@/shared/ui/skeleton';
 
@@ -20,32 +22,32 @@ const HEADERS = [
 export default function Loading() {
   return (
     <AdminPageShell>
-      <table className="mt-4 w-full text-left text-sm">
-        <thead>
-          <tr className="border-border border-b text-xs font-medium">
-            {HEADERS.map((h) => (
-              <th key={h} className="py-2">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {Array.from({ length: 6 }).map((_, i) => (
-            <tr key={i} className="border-border border-b">
+      <TableCard className="mt-4">
+        <Table>
+          <TableHeader>
+            <TableRow>
               {HEADERS.map((h) => (
-                <td key={h} className="py-2">
-                  {h === 'Status' ? (
-                    <Skeleton className="h-5 w-16 rounded-full" />
-                  ) : (
-                    <Skeleton className="h-4 w-16" />
-                  )}
-                </td>
+                <TableHead key={h}>{h}</TableHead>
               ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {Array.from({ length: 6 }).map((_, i) => (
+              <TableRow key={i}>
+                {HEADERS.map((h) => (
+                  <TableCell key={h}>
+                    {h === 'Status' ? (
+                      <Skeleton className="h-5 w-16 rounded-full" />
+                    ) : (
+                      <Skeleton className="h-4 w-16" />
+                    )}
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableCard>
     </AdminPageShell>
   );
 }

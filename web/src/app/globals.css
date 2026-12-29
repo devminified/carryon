@@ -51,8 +51,9 @@
     --card-foreground: #f7f8f8;
     --popover: #0d0e10;
     --popover-foreground: #f7f8f8;
-    --primary: #6e79d6;
-    --primary-foreground: #f7f8f8;
+    /* White on #6e79d6 was under 4.5:1. */
+    --primary: #5e6ad2;
+    --primary-foreground: #ffffff;
     --secondary: #141516;
     --secondary-foreground: #f7f8f8;
     --muted: #141516;
@@ -115,5 +116,11 @@
   }
   html {
     @apply font-sans;
+  }
+  /* Shared components draw their own focus ring; this covers plain
+     links and disclosure summaries. */
+  a:focus-visible,
+  summary:focus-visible {
+    @apply outline-ring rounded-sm outline-2 outline-offset-2;
   }
 }

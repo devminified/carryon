@@ -1,9 +1,12 @@
+import { EmptyState } from '@/shared/ui/empty-state';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table';
+import { TableCard } from '@/shared/ui/table-card';
 import { formatRelativeTime } from '@/shared/lib/format/date';
 import type { AuditLogEntry } from '../types';
 
 export function AuditTable({ rows }: { rows: AuditLogEntry[] }) {
   if (rows.length === 0) {
-    return <p className="text-muted-foreground mt-4 text-sm">No audit rows match these filters.</p>;
+    return <EmptyState className="mt-4">No audit rows match these filters.</EmptyState>;
   }
 
   // A Server Component renders exactly once, server-side — computing
@@ -12,29 +15,31 @@ export function AuditTable({ rows }: { rows: AuditLogEntry[] }) {
   const now = new Date();
 
   return (
-    <table className="mt-4 w-full text-left text-sm">
-      <thead>
-        <tr className="border-border border-b text-xs font-medium">
-          <th className="py-2">When</th>
-          <th className="py-2">Action</th>
-          <th className="py-2">Actor</th>
-          <th className="py-2">Project</th>
-          <th className="py-2">Reason</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr key={row.id} className="border-border border-b">
-            <td className="py-2" title={row.at}>
-              {formatRelativeTime(row.at, now)}
-            </td>
-            <td className="py-2">{row.action}</td>
-            <td className="py-2">{row.actorLogin ?? row.actor ?? '—'}</td>
-            <td className="py-2">{row.projectName ?? '—'}</td>
-            <td className="text-muted-foreground py-2">{row.reason ?? ''}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <TableCard className="mt-4">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>When</TableHead>
+            <TableHead>Action</TableHead>
+            <TableHead>Actor</TableHead>
+            <TableHead>Project</TableHead>
+            <TableHead>Reason</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((row) => (
+            <TableRow key={row.id}>
+              <TableCell title={row.at}>{formatRelativeTime(row.at, now)}</TableCell>
+              <TableCell>{row.action}</TableCell>
+              <TableCell>{row.actorLogin ?? row.actor ?? '—'}</TableCell>
+              <TableCell>{row.projectName ?? '—'}</TableCell>
+              <TableCell className="text-muted-foreground min-w-48 whitespace-normal">
+                {row.reason ?? ''}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableCard>
   );
 }

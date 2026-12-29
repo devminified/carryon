@@ -1,3 +1,5 @@
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table';
+import { TableCard } from '@/shared/ui/table-card';
 import { formatBytes } from '@/shared/lib/format/bytes';
 import { AI_ENABLED } from '@/shared/lib/ai-enabled';
 import { formatMillis, formatRate, formatSeconds } from '../lib/format-observability';
@@ -11,16 +13,16 @@ import type { ObservabilityDashboard } from '../types';
 export function ObservabilityDashboardView({ dashboard }: { dashboard: ObservabilityDashboard }) {
   return (
     <div className="mt-4 flex flex-col gap-6">
-      <div className="grid grid-cols-3 gap-4">
-        <div className="border-border rounded border p-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="border-border bg-card rounded-lg border p-4">
           <div className="text-muted-foreground text-xs">Cloud lag (p50 / p95)</div>
-          <div className="text-foreground mt-1 text-lg font-semibold">
+          <div className="text-foreground mt-1 text-2xl font-semibold tabular-nums">
             {formatSeconds(dashboard.lagP50Seconds)} / {formatSeconds(dashboard.lagP95Seconds)}
           </div>
         </div>
-        <div className="border-border rounded border p-4">
+        <div className="border-border bg-card rounded-lg border p-4">
           <div className="text-muted-foreground text-xs">Fleet upload error rate</div>
-          <div className="text-foreground mt-1 text-lg font-semibold">
+          <div className="text-foreground mt-1 text-2xl font-semibold tabular-nums">
             {formatRate(dashboard.fleetErrorRate)}
           </div>
         </div>
@@ -32,28 +34,28 @@ export function ObservabilityDashboardView({ dashboard }: { dashboard: Observabi
             and "No data yet" forever. */}
         {AI_ENABLED && (
           <>
-            <div className="border-border rounded border p-4">
+            <div className="border-border bg-card rounded-lg border p-4">
               <div className="text-muted-foreground text-xs">
                 AI cost, most recent day with usage
               </div>
-              <div className="text-foreground mt-1 text-lg font-semibold">
+              <div className="text-foreground mt-1 text-2xl font-semibold tabular-nums">
                 ${(dashboard.aiCostByDay[0]?.costUsd ?? 0).toFixed(2)}
               </div>
             </div>
-            <div className="border-border rounded border p-4">
+            <div className="border-border bg-card rounded-lg border p-4">
               <div className="text-muted-foreground text-xs">
                 Summary job latency (p50 / p95)
               </div>
-              <div className="text-foreground mt-1 text-lg font-semibold">
+              <div className="text-foreground mt-1 text-2xl font-semibold tabular-nums">
                 {formatMillis(dashboard.summarizeJobP50Ms)} /{' '}
                 {formatMillis(dashboard.summarizeJobP95Ms)}
               </div>
             </div>
-            <div className="border-border rounded border p-4">
+            <div className="border-border bg-card rounded-lg border p-4">
               <div className="text-muted-foreground text-xs">
                 Summary job failure rate, last 24h
               </div>
-              <div className="text-foreground mt-1 text-lg font-semibold">
+              <div className="text-foreground mt-1 text-2xl font-semibold tabular-nums">
                 {formatRate(dashboard.summarizeJobFailureRate)}
               </div>
             </div>
@@ -67,22 +69,24 @@ export function ObservabilityDashboardView({ dashboard }: { dashboard: Observabi
           {dashboard.aiCostByDay.length === 0 ? (
             <p className="text-muted-foreground text-sm">No AI usage recorded yet.</p>
           ) : (
-            <table className="w-full max-w-md text-left text-sm">
-              <thead>
-                <tr className="border-border border-b text-xs font-medium">
-                  <th className="py-1">Date</th>
-                  <th className="py-1">Cost (USD)</th>
-                </tr>
-              </thead>
-              <tbody>
+            <TableCard className="max-w-md">
+<Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Cost (USD)</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {dashboard.aiCostByDay.map((d) => (
-                  <tr key={d.date} className="border-border border-b">
-                    <td className="py-1">{d.date}</td>
-                    <td className="py-1">${d.costUsd.toFixed(2)}</td>
-                  </tr>
+                  <TableRow key={d.date}>
+                    <TableCell>{d.date}</TableCell>
+                    <TableCell>${d.costUsd.toFixed(2)}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
+</TableCard>
           )}
         </div>
       )}
@@ -92,22 +96,24 @@ export function ObservabilityDashboardView({ dashboard }: { dashboard: Observabi
         {dashboard.storageByProject.length === 0 ? (
           <p className="text-muted-foreground text-sm">No sessions recorded yet.</p>
         ) : (
-          <table className="w-full max-w-md text-left text-sm">
-            <thead>
-              <tr className="border-border border-b text-xs font-medium">
-                <th className="py-1">Project</th>
-                <th className="py-1">Total bytes</th>
-              </tr>
-            </thead>
-            <tbody>
+          <TableCard className="max-w-md">
+<Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Project</TableHead>
+                <TableHead>Total bytes</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {dashboard.storageByProject.map((p) => (
-                <tr key={p.projectId} className="border-border border-b">
-                  <td className="py-1">{p.projectName}</td>
-                  <td className="py-1">{formatBytes(p.totalBytes)}</td>
-                </tr>
+                <TableRow key={p.projectId}>
+                  <TableCell>{p.projectName}</TableCell>
+                  <TableCell>{formatBytes(p.totalBytes)}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
+</TableCard>
         )}
       </div>
     </div>

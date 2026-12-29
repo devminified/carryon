@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { NativeSelect } from '@/shared/ui/native-select';
 
 export function ProjectPicker({ projects }: { projects: { id: string; name: string }[] }) {
   const router = useRouter();
@@ -8,11 +9,11 @@ export function ProjectPicker({ projects }: { projects: { id: string; name: stri
   const searchParams = useSearchParams();
 
   return (
-    <select
+    <NativeSelect
       aria-label="Project"
       value={searchParams.get('project') ?? ''}
       onChange={(e) => router.push(`${pathname}?project=${e.target.value}`)}
-      className="border-border bg-background rounded-md border px-2 py-1 text-sm"
+      className="w-full sm:w-64"
     >
       <option value="">Select a project…</option>
       {projects.map((p) => (
@@ -20,6 +21,6 @@ export function ProjectPicker({ projects }: { projects: { id: string; name: stri
           {p.name}
         </option>
       ))}
-    </select>
+    </NativeSelect>
   );
 }

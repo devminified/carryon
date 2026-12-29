@@ -1,5 +1,7 @@
 'use client';
 
+import { Button } from '@/shared/ui/button';
+
 export default function Error({
   error,
   reset,
@@ -8,13 +10,13 @@ export default function Error({
   reset: () => void;
 }) {
   return (
-    <div className="flex flex-col items-start gap-3">
+    <div className="border-destructive/30 bg-destructive/5 flex flex-col items-center gap-3 rounded-lg border px-6 py-10">
       <p className="text-destructive text-sm">
         Something went wrong{error.digest ? ` (${error.digest})` : ''}.
       </p>
-      <button type="button" onClick={reset} className="text-muted-foreground text-sm underline">
+      <Button type="button" variant="outline" onClick={reset}>
         Try again
-      </button>
+      </Button>
     </div>
   );
 }

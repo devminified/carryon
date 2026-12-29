@@ -46,7 +46,11 @@ export function TranscriptView({ apiUrl, chunks }: { apiUrl: string; chunks: Man
   const items = virtualizer.getVirtualItems();
 
   return (
-    <div ref={parentRef} className="h-[70vh] overflow-y-auto" data-testid="transcript-scroll">
+    <div
+      ref={parentRef}
+      className="h-[70vh] overflow-y-auto pr-2 lg:h-[calc(100vh-3rem)]"
+      data-testid="transcript-scroll"
+    >
       <div style={{ height: virtualizer.getTotalSize(), position: 'relative', width: '100%' }}>
         {items.map((item) => (
           <div

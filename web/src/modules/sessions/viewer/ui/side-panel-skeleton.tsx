@@ -8,14 +8,14 @@ const DL_LABELS = ['Developer', 'Branch', 'Status', 'Outcome', 'Last activity', 
 // resume-command button.
 export function SidePanelSkeleton() {
   return (
-    <aside className="border-border flex w-72 flex-shrink-0 flex-col gap-4 border-l pl-4">
+    <aside className="border-border flex w-full shrink-0 flex-col gap-4 border-t pt-4 lg:w-72 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-4">
       <div>
         <Skeleton className="h-5 w-40" />
         <Skeleton className="mt-2 h-4 w-full" />
         <Skeleton className="mt-1 h-4 w-3/4" />
       </div>
 
-      <dl className="flex flex-col gap-3">
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-1">
         {DL_LABELS.map((label) => (
           <div key={label} className="flex flex-col gap-0.5">
             <dt className="text-muted-foreground text-xs">{label}</dt>

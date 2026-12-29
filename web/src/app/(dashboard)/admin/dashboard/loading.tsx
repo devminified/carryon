@@ -10,9 +10,9 @@ export default function Loading() {
   return (
     <AdminPageShell>
       <div className="mt-4 flex flex-col gap-6">
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: AI_ENABLED ? 5 : 2 }).map((_, i) => (
-            <div key={i} className="border-border rounded border p-4">
+            <div key={i} className="border-border bg-card rounded-lg border p-4">
               <Skeleton className="h-3 w-32" />
               <Skeleton className="mt-2 h-6 w-20" />
             </div>

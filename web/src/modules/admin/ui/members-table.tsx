@@ -19,6 +19,8 @@ import {
 import { Button } from '@/shared/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table';
+import { TableCard } from '@/shared/ui/table-card';
+import { EmptyState } from '@/shared/ui/empty-state';
 
 // CO-705: a member's role/remove state (useActionState + useOptimistic
 // for both, two AlertDialogs) needs the whole row — a removed member
@@ -182,11 +184,12 @@ export function MembersTable({ members }: { members: MemberWithLogin[] }) {
   const headerGroups = useMemo(() => table.getHeaderGroups(), [table]);
 
   if (members.length === 0) {
-    return <p className="text-muted-foreground mt-4 text-sm">No members on this project yet.</p>;
+    return <EmptyState className="mt-4">No members on this project yet.</EmptyState>;
   }
 
   return (
-    <Table className="mt-4">
+    <TableCard className="mt-4">
+    <Table>
       <TableHeader>
         {headerGroups.map((headerGroup) => (
           <TableRow key={headerGroup.id}>
@@ -206,5 +209,6 @@ export function MembersTable({ members }: { members: MemberWithLogin[] }) {
         ))}
       </TableBody>
     </Table>
+    </TableCard>
   );
 }

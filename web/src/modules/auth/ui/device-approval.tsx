@@ -53,7 +53,7 @@ export function DeviceApproval({ account }: { account: string }) {
   }
 
   return (
-    <form action={lookup} className="flex w-full max-w-sm flex-col gap-3">
+    <form action={lookup} className="flex w-full max-w-sm flex-col gap-3 text-left">
       <Label htmlFor="userCode">Code shown in your terminal</Label>
       <Input
         id="userCode"

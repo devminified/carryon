@@ -28,7 +28,7 @@ export function HighlightedText({ text }: { text: string }) {
 
 export function HighlightedPre({ text }: { text: string }) {
   return (
-    <pre className="bg-border/50 overflow-x-auto rounded p-2 text-xs whitespace-pre-wrap">
+    <pre className="bg-muted overflow-x-auto rounded-md p-2 text-xs whitespace-pre-wrap">
       <HighlightedText text={text} />
     </pre>
   );

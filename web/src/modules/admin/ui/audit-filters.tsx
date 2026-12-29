@@ -1,4 +1,5 @@
-import { Button } from '@/shared/ui/button';
+import { Button, buttonVariants } from '@/shared/ui/button';
+import { NativeSelect } from '@/shared/ui/native-select';
 import { Input } from '@/shared/ui/input';
 
 // A plain GET <form> — reloading the page with query params is the
@@ -29,45 +30,45 @@ export function AuditFilters({
   ).toString();
 
   return (
-    <form method="get" className="border-border mb-4 flex flex-wrap items-end gap-3 border-b pb-4">
+    <form method="get" className="border-border bg-card mb-4 grid gap-3 rounded-lg border p-4 sm:flex sm:flex-wrap sm:items-end">
       <label className="flex flex-col gap-1">
         <span className="text-xs font-medium">Actor email</span>
-        <Input name="actorEmail" defaultValue={current.actorEmail ?? ''} className="w-auto" />
+        <Input name="actorEmail" defaultValue={current.actorEmail ?? ''} className="sm:w-auto" />
       </label>
       <label className="flex flex-col gap-1">
         <span className="text-xs font-medium">Action</span>
-        <select name="action" defaultValue={current.action ?? ''} className="border-border rounded border px-2 py-1 text-sm">
+        <NativeSelect name="action" defaultValue={current.action ?? ''}>
           <option value="">All</option>
           {actions.map((a) => (
             <option key={a} value={a}>
               {a}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </label>
       <label className="flex flex-col gap-1">
         <span className="text-xs font-medium">Project</span>
-        <select name="projectId" defaultValue={current.projectId ?? ''} className="border-border rounded border px-2 py-1 text-sm">
+        <NativeSelect name="projectId" defaultValue={current.projectId ?? ''}>
           <option value="">All</option>
           {projects.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </label>
       <label className="flex flex-col gap-1">
         <span className="text-xs font-medium">Since</span>
-        <Input type="date" name="since" defaultValue={current.since ?? ''} className="w-auto" />
+        <Input type="date" name="since" defaultValue={current.since ?? ''} className="sm:w-auto" />
       </label>
       <label className="flex flex-col gap-1">
         <span className="text-xs font-medium">Until</span>
-        <Input type="date" name="until" defaultValue={current.until ?? ''} className="w-auto" />
+        <Input type="date" name="until" defaultValue={current.until ?? ''} className="sm:w-auto" />
       </label>
       <Button type="submit">Apply filters</Button>
       <a
         href={`/api/admin/audit/export${exportQuery ? `?${exportQuery}` : ''}`}
-        className="text-muted-foreground hover:text-foreground text-sm underline"
+        className={buttonVariants({ variant: 'outline' })}
       >
         Export CSV
       </a>
