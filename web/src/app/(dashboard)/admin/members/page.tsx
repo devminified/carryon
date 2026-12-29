@@ -1,7 +1,12 @@
-import { EmptyState } from '@/shared/ui/empty-state';
 import { requireGlobalAdmin } from '@/shared/lib/auth';
-import { listMembersForProject, listProjectsForPicker } from '@/modules/admin/data/queries';
+import {
+  getAdminProjectStats,
+  listAllProjects,
+  listMembersForProject,
+  listProjectsForPicker,
+} from '@/modules/admin/data/queries';
 import { AdminPageShell } from '@/modules/admin/ui/admin-page-shell';
+import { MemberProjectGrid } from '@/modules/admin/ui/member-project-grid';
 import { ProjectPicker } from '@/modules/admin/ui/project-picker';
 import { MembersTable } from '@/modules/admin/ui/members-table';
 import { AddMemberForm } from '@/modules/admin/ui/add-member-form';
@@ -13,20 +18,27 @@ export default async function AdminMembersPage({
 }) {
   await requireGlobalAdmin();
   const { project: projectId } = await searchParams;
-  const projects = await listProjectsForPicker();
-  const members = projectId ? await listMembersForProject(projectId) : [];
+
+  if (!projectId) {
+    const allProjects = await listAllProjects();
+    const stats = await getAdminProjectStats(allProjects.map((p) => p.id));
+    return (
+      <AdminPageShell>
+        <MemberProjectGrid projects={allProjects} stats={stats} />
+      </AdminPageShell>
+    );
+  }
+
+  const [projects, members] = await Promise.all([
+    listProjectsForPicker(),
+    listMembersForProject(projectId),
+  ]);
 
   return (
     <AdminPageShell>
       <ProjectPicker projects={projects} />
-      {projectId ? (
-        <>
-          <MembersTable members={members} />
-          <AddMemberForm projectId={projectId} />
-        </>
-      ) : (
-        <EmptyState className="mt-4">Pick a project to view and manage its members.</EmptyState>
-      )}
+      <MembersTable members={members} />
+      <AddMemberForm projectId={projectId} />
     </AdminPageShell>
   );
 }

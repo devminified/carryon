@@ -2,9 +2,11 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { cn } from 'cn';
 import { Button } from './button';
 
-// One rail icon. Client-side only so it can mark the current section.
+// One sidebar entry: an icon, with its label when the rail is expanded.
+// Client-side only so it can mark the current section.
 export function RailLink({
   href,
   label,
@@ -26,10 +28,14 @@ export function RailLink({
       variant="ghost"
       size="icon"
       title={label}
-      className={active ? 'bg-muted text-foreground' : 'text-muted-foreground'}
+      className={cn(
+        'md:group-data-[expanded=true]/rail:w-full md:group-data-[expanded=true]/rail:justify-start md:group-data-[expanded=true]/rail:gap-2.5 md:group-data-[expanded=true]/rail:px-2.5',
+        active ? 'bg-muted text-foreground' : 'text-muted-foreground',
+      )}
     >
       <Link href={href} aria-label={label} aria-current={active ? 'page' : undefined}>
         {children}
+        <span className="hidden md:group-data-[expanded=true]/rail:inline">{label}</span>
       </Link>
     </Button>
   );

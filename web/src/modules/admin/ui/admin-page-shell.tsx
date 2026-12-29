@@ -18,7 +18,10 @@ import { AdminNav } from './admin-nav';
 export function AdminPageShell({ children }: { children: React.ReactNode }) {
   return (
     <div>
-      <PageHeader title="Admin" />
+      <PageHeader
+        title="Admin"
+        description="Projects, access and fleet health across every registered repository."
+      />
       <AdminNav />
       {children}
     </div>

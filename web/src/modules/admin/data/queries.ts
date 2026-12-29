@@ -1,6 +1,7 @@
 import 'server-only';
 import { createAdminClient } from '@/shared/lib/supabase/admin';
 import type {
+  AdminProjectStats,
   AuditLogEntry,
   HeartbeatWithLogin,
   MemberWithLogin,
@@ -74,6 +75,48 @@ export async function listAllProjects(): Promise<ProjectWithSettings[]> {
   }));
 }
 
+// Count-only (head) queries, so no rows are downloaded and PostgREST's
+// max_rows never truncates a total.
+export async function getAdminProjectStats(
+  projectIds: string[],
+): Promise<Map<string, AdminProjectStats>> {
+  const admin = createAdminClient();
+  const memberCount = (projectId: string) =>
+    admin
+      .from('project_members')
+      .select('user_id', { count: 'exact', head: true })
+      .eq('project_id', projectId);
+
+  const entries = await Promise.all(
+    projectIds.map(async (id) => {
+      const [members, admins, sessions, latest] = await Promise.all([
+        memberCount(id),
+        memberCount(id).eq('role', 'admin'),
+        admin.from('sessions').select('id', { count: 'exact', head: true }).eq('project_id', id),
+        admin
+          .from('sessions')
+          .select('last_activity_at')
+          .eq('project_id', id)
+          .order('last_activity_at', { ascending: false })
+          .limit(1),
+      ]);
+      for (const { error } of [members, admins, sessions, latest]) {
+        if (error) throw error;
+      }
+      return [
+        id,
+        {
+          members: members.count ?? 0,
+          admins: admins.count ?? 0,
+          sessions: sessions.count ?? 0,
+          lastActivityAt: latest.data?.[0]?.last_activity_at ?? null,
+        },
+      ] as const;
+    }),
+  );
+  return new Map(entries);
+}
+
 export async function listProjectsForPicker(): Promise<Pick<ProjectRow, 'id' | 'name'>[]> {
   const admin = createAdminClient();
   const { data, error } = await admin
@@ -109,7 +152,7 @@ export type AuditLogFilters = {
   until?: string;
 };
 
-const AUDIT_PAGE_SIZE = 200;
+export const AUDIT_PAGE_SIZE = 200;
 
 export async function listAuditLog(filters: AuditLogFilters): Promise<AuditLogEntry[]> {
   const admin = createAdminClient();

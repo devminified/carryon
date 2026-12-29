@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Button, buttonVariants } from '@/shared/ui/button';
 import { NativeSelect } from '@/shared/ui/native-select';
 import { Input } from '@/shared/ui/input';
@@ -23,14 +24,26 @@ export function AuditFilters({
 }: {
   actions: string[];
   projects: { id: string; name: string }[];
-  current: { actorEmail?: string; action?: string; projectId?: string; since?: string; until?: string };
+  current: {
+    actorEmail?: string;
+    action?: string;
+    projectId?: string;
+    since?: string;
+    until?: string;
+  };
 }) {
   const exportQuery = new URLSearchParams(
-    Object.fromEntries(Object.entries(current).filter(([, v]) => v !== undefined)) as Record<string, string>,
+    Object.fromEntries(Object.entries(current).filter(([, v]) => v !== undefined)) as Record<
+      string,
+      string
+    >,
   ).toString();
 
   return (
-    <form method="get" className="border-border bg-card mb-4 grid gap-3 rounded-lg border p-4 sm:flex sm:flex-wrap sm:items-end">
+    <form
+      method="get"
+      className="border-border bg-card mb-4 grid gap-3 rounded-lg border p-4 sm:flex sm:flex-wrap sm:items-end"
+    >
       <label className="flex flex-col gap-1">
         <span className="text-xs font-medium">Actor email</span>
         <Input name="actorEmail" defaultValue={current.actorEmail ?? ''} className="sm:w-auto" />
@@ -65,10 +78,17 @@ export function AuditFilters({
         <span className="text-xs font-medium">Until</span>
         <Input type="date" name="until" defaultValue={current.until ?? ''} className="sm:w-auto" />
       </label>
-      <Button type="submit">Apply filters</Button>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit">Apply filters</Button>
+        {Object.values(current).some(Boolean) && (
+          <Link href="/admin/audit" className={buttonVariants({ variant: 'ghost' })}>
+            Clear
+          </Link>
+        )}
+      </div>
       <a
         href={`/api/admin/audit/export${exportQuery ? `?${exportQuery}` : ''}`}
-        className={buttonVariants({ variant: 'outline' })}
+        className={buttonVariants({ variant: 'outline', className: 'sm:ml-auto' })}
       >
         Export CSV
       </a>

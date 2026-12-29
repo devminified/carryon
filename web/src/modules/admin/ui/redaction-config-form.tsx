@@ -41,10 +41,7 @@ export function RedactionConfigForm({ config }: { config: RedactionConfigRow }) 
   const [state, action, isPending] = useActionState(updateRedactionConfigAction, null);
   useActionToast(state, 'Redaction config saved.');
 
-  const {
-    register,
-    handleSubmit,
-  } = useForm<RedactionConfigFormValues>({
+  const { register, handleSubmit } = useForm<RedactionConfigFormValues>({
     resolver: zodResolver(redactionConfigFormSchema),
     defaultValues: {
       disabledRuleIds: config.disabled_rule_ids.join('\n'),
@@ -73,31 +70,43 @@ export function RedactionConfigForm({ config }: { config: RedactionConfigRow }) 
 
   return (
     <form onSubmit={handleSubmit(onValid)} className="max-w-2xl space-y-4">
-      <div className="flex flex-col gap-1">
+      {/* The epoch is getRedactionConfig's fallback for a missing row. */}
+      {new Date(config.updated_at).getTime() > 0 && (
+        <p className="text-muted-foreground text-xs">
+          Last updated {new Date(config.updated_at).toISOString().slice(0, 16).replace('T', ' ')}{' '}
+          UTC
+        </p>
+      )}
+      <section className="border-border bg-card flex flex-col gap-1 rounded-lg border p-4">
+        <h2 className="text-foreground mb-2 text-sm font-semibold">Redaction rules</h2>
         <Label htmlFor="disabledRuleIds" className="text-sm font-medium">
           Disabled rule IDs (one per line)
         </Label>
         <span className="text-muted-foreground text-xs">
-          Matches internal/redact&apos;s rule IDs (e.g. generic-api-key) — a rule here is dropped from the laptop&apos;s own redaction set the next
-          time it fetches get-config.
+          Matches internal/redact&apos;s rule IDs (e.g. generic-api-key) — a rule here is dropped
+          from the laptop&apos;s own redaction set the next time it fetches get-config.
         </span>
         <Textarea id="disabledRuleIds" rows={4} {...register('disabledRuleIds')} />
-      </div>
+      </section>
 
-      <div className="flex flex-col gap-1">
+      <section className="border-border bg-card flex flex-col gap-1 rounded-lg border p-4">
+        <h2 className="text-foreground mb-2 text-sm font-semibold">Path denylist</h2>
         <Label htmlFor="denylistAdditions" className="text-sm font-medium">
           Extra path denylist globs (one per line)
         </Label>
         <Textarea id="denylistAdditions" rows={4} {...register('denylistAdditions')} />
-      </div>
+      </section>
 
-      <div className="flex flex-col gap-1">
+      <section className="border-border bg-card flex flex-col gap-1 rounded-lg border p-4">
+        <h2 className="text-foreground mb-2 text-sm font-semibold">Agent version</h2>
         <Label htmlFor="pinnedVersion" className="text-sm font-medium">
           Pinned agent version
         </Label>
-        <span className="text-muted-foreground text-xs">Blocks the daily auto-update past this version. Leave blank for no pin.</span>
+        <span className="text-muted-foreground text-xs">
+          Blocks the daily auto-update past this version. Leave blank for no pin.
+        </span>
         <Input id="pinnedVersion" placeholder="e.g. 1.4.0" {...register('pinnedVersion')} />
-      </div>
+      </section>
 
       <div className="flex items-center gap-3">
         <Button type="submit" disabled={isPending}>

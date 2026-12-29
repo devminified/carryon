@@ -7,6 +7,9 @@ export type CurrentUser = {
   id: string;
   email: string | null;
   githubLogin: string | null;
+  // Both come from the GitHub profile and are absent for other accounts.
+  fullName: string | null;
+  avatarUrl: string | null;
 };
 
 // getUser() (not getSession()) — it re-verifies the JWT against Supabase
@@ -17,10 +20,17 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   if (error || !data.user) {
     return null;
   }
+  const meta = data.user.user_metadata as Record<string, unknown> | undefined;
+  const text = (key: string) => {
+    const value = meta?.[key];
+    return typeof value === 'string' && value !== '' ? value : null;
+  };
   return {
     id: data.user.id,
     email: data.user.email ?? null,
-    githubLogin: (data.user.user_metadata?.user_name as string | undefined) ?? null,
+    githubLogin: text('user_name'),
+    fullName: text('full_name') ?? text('name'),
+    avatarUrl: text('avatar_url'),
   };
 }
 

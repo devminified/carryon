@@ -4,8 +4,7 @@ import { AdminPageShell } from '@/modules/admin/ui/admin-page-shell';
 import { Skeleton } from '@/shared/ui/skeleton';
 
 const HEADERS = [
-  'Developer',
-  'Machine',
+  'Developer / machine',
   'OS',
   'Version',
   'Last check-in',
@@ -17,11 +16,16 @@ const HEADERS = [
   'Status',
 ];
 
-// Matches agents-table.tsx's own 11-column plain <table> (Server
+// Matches agents-table.tsx's own 10-column plain <table> (Server
 // Component, no new client boundary — CO-605's own rule).
 export default function Loading() {
   return (
     <AdminPageShell>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <Skeleton key={i} className="h-[86px] rounded-lg" />
+        ))}
+      </div>
       <TableCard className="mt-4">
         <Table>
           <TableHeader>

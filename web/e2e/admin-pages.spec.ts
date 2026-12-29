@@ -123,7 +123,7 @@ test.describe.serial('admin pages (CO-410)', () => {
   }) => {
     await signInAsSeedUser(context, 'ali@devminified.com', 'password123');
     await page.goto('/');
-    await expect(page.getByRole('link', { name: 'Admin' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Admin', exact: true })).toBeVisible();
 
     await page.goto('/admin');
     await expect(page).toHaveURL(/\/admin\/projects$/);
@@ -307,7 +307,7 @@ test.describe.serial('admin pages (CO-410)', () => {
     // removal — all against the same project, from the previous test.
     await expect(page.getByRole('cell', { name: 'role_change' }).first()).toBeVisible();
     await expect(page.getByRole('cell', { name: 'role_change' })).toHaveCount(3);
-    await expect(page.getByText('ali').first()).toBeVisible();
+    await expect(page.getByRole('cell', { name: 'ali', exact: true }).first()).toBeVisible();
 
     const exportRes = await page.request.get(`/api/admin/audit/export?projectId=${projectId}`);
     expect(exportRes.status()).toBe(200);

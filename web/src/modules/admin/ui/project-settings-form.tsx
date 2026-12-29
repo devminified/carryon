@@ -87,129 +87,169 @@ export function ProjectSettingsForm({ project }: { project: ProjectWithSettings 
   }
 
   return (
-    <form
-      onSubmit={handleSubmit(onValid)}
-      className="grid grid-cols-1 gap-3 pt-3 text-sm sm:grid-cols-2 md:grid-cols-3"
-    >
+    <form onSubmit={handleSubmit(onValid)} className="flex flex-col gap-4 pt-4 text-sm">
       <input type="hidden" {...register('projectId')} />
 
-      <div className="flex flex-col gap-1">
-        <Label htmlFor={fieldId('bucket')} className="text-xs font-medium">
-          Dedicated bucket
-        </Label>
-        <Input id={fieldId('bucket')} placeholder="shared default" {...register('bucket')} />
-      </div>
+      <fieldset className="border-border min-w-0 border-t pt-3 first-of-type:border-t-0">
+        <legend className="sr-only">Storage and retention</legend>
+        <p aria-hidden="true" className="text-foreground mb-2 text-sm font-semibold">
+          Storage and retention
+        </p>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
+          <div className="flex flex-col gap-1">
+            <Label htmlFor={fieldId('bucket')} className="text-xs font-medium">
+              Dedicated bucket
+            </Label>
+            <Input id={fieldId('bucket')} placeholder="shared default" {...register('bucket')} />
+          </div>
 
-      <div className="flex flex-col gap-1">
-        <Label htmlFor={fieldId('retentionDaysAfterClose')} className="text-xs font-medium">
-          Retention (days after close)
-        </Label>
-        <Input
-          id={fieldId('retentionDaysAfterClose')}
-          type="number"
-          min={0}
-          {...register('retentionDaysAfterClose')}
-        />
-        {errors.retentionDaysAfterClose && (
-          <p className="text-destructive text-xs">{errors.retentionDaysAfterClose.message}</p>
-        )}
-      </div>
-
-      <Controller
-        control={control}
-        name="closed"
-        render={({ field }) => (
-          <Label htmlFor={fieldId('closed')} className="flex items-center gap-2 sm:pt-5">
-            <Checkbox
-              id={fieldId('closed')}
-              checked={field.value}
-              onCheckedChange={field.onChange}
-              disabled={field.disabled}
+          <div className="flex flex-col gap-1">
+            <Label htmlFor={fieldId('retentionDaysAfterClose')} className="text-xs font-medium">
+              Retention (days after close)
+            </Label>
+            <Input
+              id={fieldId('retentionDaysAfterClose')}
+              type="number"
+              min={0}
+              {...register('retentionDaysAfterClose')}
             />
-            <span>Closed</span>
-          </Label>
-        )}
-      />
+            {errors.retentionDaysAfterClose && (
+              <p className="text-destructive text-xs">{errors.retentionDaysAfterClose.message}</p>
+            )}
+          </div>
 
-      <div className="flex flex-col gap-1">
-        <Label htmlFor={fieldId('dailyTokenBudget')} className="text-xs font-medium">
-          Daily AI token budget
-        </Label>
-        <Input id={fieldId('dailyTokenBudget')} type="number" min={0} {...register('dailyTokenBudget')} />
-        {errors.dailyTokenBudget && (
-          <p className="text-destructive text-xs">{errors.dailyTokenBudget.message}</p>
-        )}
-      </div>
+          <Controller
+            control={control}
+            name="closed"
+            render={({ field }) => (
+              <Label htmlFor={fieldId('closed')} className="flex items-center gap-2 sm:pt-5">
+                <Checkbox
+                  id={fieldId('closed')}
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                  disabled={field.disabled}
+                />
+                <span>Closed</span>
+              </Label>
+            )}
+          />
+        </div>
+      </fieldset>
 
-      <div className="flex flex-col gap-1">
-        <Label htmlFor={fieldId('teamViewer')} className="text-xs font-medium">
-          GitHub team: viewer
-        </Label>
-        <Input id={fieldId('teamViewer')} placeholder="team ID" {...register('teamViewer')} />
-        {errors.teamViewer && <p className="text-destructive text-xs">{errors.teamViewer.message}</p>}
-      </div>
-
-      <div className="flex flex-col gap-1">
-        <Label htmlFor={fieldId('teamResumer')} className="text-xs font-medium">
-          GitHub team: resumer
-        </Label>
-        <Input id={fieldId('teamResumer')} placeholder="team ID" {...register('teamResumer')} />
-        {errors.teamResumer && <p className="text-destructive text-xs">{errors.teamResumer.message}</p>}
-      </div>
-
-      <div className="flex flex-col gap-1">
-        <Label htmlFor={fieldId('teamAdmin')} className="text-xs font-medium">
-          GitHub team: admin
-        </Label>
-        <Input id={fieldId('teamAdmin')} placeholder="team ID" {...register('teamAdmin')} />
-        {errors.teamAdmin && <p className="text-destructive text-xs">{errors.teamAdmin.message}</p>}
-      </div>
-
-      <div className="flex flex-col gap-1 sm:col-span-2">
-        <Label htmlFor={fieldId('slackWebhookUrl')} className="text-xs font-medium">
-          Slack webhook URL
-        </Label>
-        <Input
-          id={fieldId('slackWebhookUrl')}
-          placeholder="https://hooks.slack.com/services/…"
-          {...register('slackWebhookUrl')}
-        />
-        {errors.slackWebhookUrl && (
-          <p className="text-destructive text-xs">{errors.slackWebhookUrl.message}</p>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-1 sm:col-span-2">
-        <Label htmlFor={fieldId('mattermostWebhookUrl')} className="text-xs font-medium">
-          Mattermost webhook URL
-        </Label>
-        <Input
-          id={fieldId('mattermostWebhookUrl')}
-          placeholder="https://your-mattermost.example/hooks/…"
-          {...register('mattermostWebhookUrl')}
-        />
-        {errors.mattermostWebhookUrl && (
-          <p className="text-destructive text-xs">{errors.mattermostWebhookUrl.message}</p>
-        )}
-      </div>
-
-      <Controller
-        control={control}
-        name="notifyDigest"
-        render={({ field }) => (
-          <Label htmlFor={fieldId('notifyDigest')} className="flex items-center gap-2 sm:pt-5">
-            <Checkbox
-              id={fieldId('notifyDigest')}
-              checked={field.value}
-              onCheckedChange={field.onChange}
-              disabled={field.disabled}
+      <fieldset className="border-border min-w-0 border-t pt-3 first-of-type:border-t-0">
+        <legend className="sr-only">AI budget</legend>
+        <p aria-hidden="true" className="text-foreground mb-2 text-sm font-semibold">
+          AI budget
+        </p>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
+          <div className="flex flex-col gap-1">
+            <Label htmlFor={fieldId('dailyTokenBudget')} className="text-xs font-medium">
+              Daily AI token budget
+            </Label>
+            <Input
+              id={fieldId('dailyTokenBudget')}
+              type="number"
+              min={0}
+              {...register('dailyTokenBudget')}
             />
-            <span>Daily digest</span>
-          </Label>
-        )}
-      />
+            {errors.dailyTokenBudget && (
+              <p className="text-destructive text-xs">{errors.dailyTokenBudget.message}</p>
+            )}
+          </div>
+        </div>
+      </fieldset>
 
-      <div className="col-span-full flex items-center gap-3 pt-2">
+      <fieldset className="border-border min-w-0 border-t pt-3 first-of-type:border-t-0">
+        <legend className="sr-only">GitHub teams</legend>
+        <p aria-hidden="true" className="text-foreground mb-2 text-sm font-semibold">
+          GitHub teams
+        </p>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
+          <div className="flex flex-col gap-1">
+            <Label htmlFor={fieldId('teamViewer')} className="text-xs font-medium">
+              GitHub team: viewer
+            </Label>
+            <Input id={fieldId('teamViewer')} placeholder="team ID" {...register('teamViewer')} />
+            {errors.teamViewer && (
+              <p className="text-destructive text-xs">{errors.teamViewer.message}</p>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <Label htmlFor={fieldId('teamResumer')} className="text-xs font-medium">
+              GitHub team: resumer
+            </Label>
+            <Input id={fieldId('teamResumer')} placeholder="team ID" {...register('teamResumer')} />
+            {errors.teamResumer && (
+              <p className="text-destructive text-xs">{errors.teamResumer.message}</p>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <Label htmlFor={fieldId('teamAdmin')} className="text-xs font-medium">
+              GitHub team: admin
+            </Label>
+            <Input id={fieldId('teamAdmin')} placeholder="team ID" {...register('teamAdmin')} />
+            {errors.teamAdmin && (
+              <p className="text-destructive text-xs">{errors.teamAdmin.message}</p>
+            )}
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset className="border-border min-w-0 border-t pt-3 first-of-type:border-t-0">
+        <legend className="sr-only">Notifications</legend>
+        <p aria-hidden="true" className="text-foreground mb-2 text-sm font-semibold">
+          Notifications
+        </p>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
+          <div className="flex flex-col gap-1 sm:col-span-2">
+            <Label htmlFor={fieldId('slackWebhookUrl')} className="text-xs font-medium">
+              Slack webhook URL
+            </Label>
+            <Input
+              id={fieldId('slackWebhookUrl')}
+              placeholder="https://hooks.slack.com/services/…"
+              {...register('slackWebhookUrl')}
+            />
+            {errors.slackWebhookUrl && (
+              <p className="text-destructive text-xs">{errors.slackWebhookUrl.message}</p>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-1 sm:col-span-2">
+            <Label htmlFor={fieldId('mattermostWebhookUrl')} className="text-xs font-medium">
+              Mattermost webhook URL
+            </Label>
+            <Input
+              id={fieldId('mattermostWebhookUrl')}
+              placeholder="https://your-mattermost.example/hooks/…"
+              {...register('mattermostWebhookUrl')}
+            />
+            {errors.mattermostWebhookUrl && (
+              <p className="text-destructive text-xs">{errors.mattermostWebhookUrl.message}</p>
+            )}
+          </div>
+
+          <Controller
+            control={control}
+            name="notifyDigest"
+            render={({ field }) => (
+              <Label htmlFor={fieldId('notifyDigest')} className="flex items-center gap-2 sm:pt-5">
+                <Checkbox
+                  id={fieldId('notifyDigest')}
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                  disabled={field.disabled}
+                />
+                <span>Daily digest</span>
+              </Label>
+            )}
+          />
+        </div>
+      </fieldset>
+
+      <div className="flex items-center gap-3">
         <Button type="submit" disabled={isPending}>
           {isPending ? 'Saving…' : 'Save settings'}
         </Button>
@@ -217,7 +257,10 @@ export function ProjectSettingsForm({ project }: { project: ProjectWithSettings 
         {state?.success && <p className="text-success">Saved.</p>}
       </div>
 
-      <AlertDialog open={pendingClose !== null} onOpenChange={(open) => !open && setPendingClose(null)}>
+      <AlertDialog
+        open={pendingClose !== null}
+        onOpenChange={(open) => !open && setPendingClose(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Close this project?</AlertDialogTitle>
