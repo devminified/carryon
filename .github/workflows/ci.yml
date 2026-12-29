@@ -164,6 +164,10 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.1.4
+      - name: point device login at the web app under test
+        # start-device-login (issue #62) refuses without it; `supabase
+        # start` loads this file into the Edge Functions.
+        run: echo 'WEB_APP_URL=http://127.0.0.1:3000' > supabase/functions/.env
       - name: start local stack (applies every migration + seed.sql)
         run: supabase start
       - uses: pnpm/action-setup@v4

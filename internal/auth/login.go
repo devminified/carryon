@@ -35,7 +35,7 @@ func (p *Provider) Login(ctx context.Context) error {
 	fmt.Println("Opening your browser to sign in with GitHub…")
 	fmt.Println(authURL)
 	if err := openBrowserFunc(authURL); err != nil {
-		fmt.Println("Could not open a browser automatically — visit the URL above to continue.")
+		fmt.Println("Could not open a browser automatically — visit the URL above to continue, or use `carryon login --device` to approve from another device.")
 	}
 
 	waitCtx, cancel := context.WithTimeout(ctx, loginTimeout)
@@ -51,6 +51,11 @@ func (p *Provider) Login(ctx context.Context) error {
 		return fmt.Errorf("exchanging code for session: %w", err)
 	}
 
+	return p.adopt(sess)
+}
+
+// adopt stores a freshly exchanged session as the logged-in one.
+func (p *Provider) adopt(sess *session) error {
 	if err := p.store.set(sess.RefreshToken); err != nil {
 		return fmt.Errorf("storing refresh token: %w", err)
 	}

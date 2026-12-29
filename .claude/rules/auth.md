@@ -7,7 +7,14 @@ Both surfaces go through **Supabase Auth's GitHub provider** — there's no sepa
 - **CLI / agent (laptop):** `carryon login` is a **loopback-redirect PKCE flow** (`internal/auth`), not GitHub's own device flow — Supabase Auth's GitHub sign-in is browser-redirect only, with no native device-flow support (confirmed against a live instance; see CO-103's history for why the ticket's original "device flow" wording didn't fit). The CLI starts a local HTTP server on an OS-assigned `127.0.0.1` port, opens the browser to `{SUPABASE_URL}/auth/v1/authorize?provider=github&redirect_to=<loopback>&code_challenge=...`, and on redirect exchanges the code for a session (`POST /auth/v1/token?grant_type=pkce`). The refresh token goes in the OS keychain (`zalando/go-keyring`, service `carryon`), falling back to a `0600` file at `~/.carryon/credentials` on headless Linux with no Secret Service. Access tokens last 1 hour; Supabase Auth itself rotates the refresh token on every use with reuse detection (`enable_refresh_token_rotation = true` in `supabase/config.toml` — this is stock Supabase behavior, not something Carryon implements).
 - **Web app:** Supabase Auth, same GitHub provider, browser-redirect PKCE via `@supabase/ssr`'s cookie-based session handling. Set up in `web/src/shared/lib/supabase/`; middleware refreshes sessions on every request, same as the directory default.
 
-**Follow-up, not built yet:** `carryon login --device` — a device-flow-*shaped* UX (code + URL + poll) for headless/SSH machines with no local browser, landing on a small page once `web/` exists in Phase 4. Tracked separately; don't build it as part of CO-103.
+**`carryon login --device` (issue #62)** is the same PKCE sign-in for a machine with no browser, relayed through the web app — a device-flow-*shaped* UX, not GitHub's device flow:
+
+1. The CLI makes the PKCE pair and sends only the challenge to `start-device-login`, which returns a short code, a device secret and `{WEB_APP_URL}/device`.
+2. On any device, the signed-in developer types the code, checks the machine name and clicks Approve. That sets an httpOnly cookie and sends the browser to Supabase Auth's normal GitHub sign-in with the CLI's challenge, returning to `/device/callback`.
+3. The callback (which does nothing without that cookie) stores the auth code with `approve-device-login`.
+4. The CLI polls `poll-device-login`, then exchanges the code with its verifier for a session of its own.
+
+No access or refresh token is ever stored server-side. A pending login lasts 10 minutes and takes one approval. The GitHub step has to finish within about 5 minutes of clicking Approve (Supabase Auth's own limit). Each cloud project needs `WEB_APP_URL` set and `{WEB_APP_URL}/device/callback` allowed under Auth's redirect URLs; if it isn't allowed, sign-in silently returns to the Site URL instead.
 
 Never invent a third auth path (an API key, a shared secret) for either surface — both must go through Supabase Auth's GitHub provider so role sync (below) stays correct.
 

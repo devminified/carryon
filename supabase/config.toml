@@ -483,3 +483,11 @@ enabled = true
 # Issue #63: called by Supabase Auth's "before user created" hook, which
 # sends no user JWT. The function verifies the hook's signature itself.
 verify_jwt = false
+
+[functions.start-device-login]
+# Issue #62: called by a CLI that isn't signed in yet. Rate limited in code.
+verify_jwt = false
+
+[functions.poll-device-login]
+# Issue #62: same; authenticated by the device secret, checked in code.
+verify_jwt = false
