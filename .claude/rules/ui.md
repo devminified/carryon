@@ -7,6 +7,7 @@ Applies to every screen. Colour tokens live in `web/src/app/globals.css`; use th
 - **Empty states:** `shared/ui/empty-state.tsx`, one sentence saying what to do or why it is empty.
 - **Controls:** `Button`, `Input`, `Textarea`, `Select` from `shared/ui/`. A native `<select>` uses `NativeSelect` (keeps zero-JS forms working). A link that acts as a button uses `Button asChild` or `buttonVariants`.
 - **Tables:** `shared/ui/table.tsx` inside `TableCard`.
+- **Summary numbers:** `shared/ui/stat-tile.tsx`.
 - **Surfaces:** `border-border bg-card rounded-lg border`. No shadows.
 - **Navigation:** the current section is visibly marked and has `aria-current="page"`.
 - **Small screens:** must work at 375px. The page never scrolls sideways; tables and tab bars scroll inside themselves, side panels stack below the content.

@@ -39,6 +39,12 @@ export function RegisterProjectForm() {
       onSubmit={handleSubmit(onValid)}
       className="border-border bg-card mb-6 flex flex-wrap items-end gap-3 rounded-lg border p-4"
     >
+      <div className="w-full">
+        <h2 className="text-foreground text-sm font-semibold">Register a project</h2>
+        <p className="text-muted-foreground text-xs">
+          Add a repository so its sessions can be captured.
+        </p>
+      </div>
       <div className="flex flex-col gap-1">
         <Label htmlFor="name">Name</Label>
         <Input id="name" placeholder="acme-api" {...register('name')} />
@@ -46,7 +52,11 @@ export function RegisterProjectForm() {
       </div>
       <div className="flex flex-col gap-1">
         <Label htmlFor="gitRemote">Git remote (host/owner/repo)</Label>
-        <Input id="gitRemote" placeholder="github.com/devminified/acme-api" {...register('gitRemote')} />
+        <Input
+          id="gitRemote"
+          placeholder="github.com/devminified/acme-api"
+          {...register('gitRemote')}
+        />
         {errors.gitRemote && <p className="text-destructive text-xs">{errors.gitRemote.message}</p>}
       </div>
       <Button type="submit" disabled={isPending}>

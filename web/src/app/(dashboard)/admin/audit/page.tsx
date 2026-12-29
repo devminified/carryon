@@ -1,5 +1,10 @@
 import { requireGlobalAdmin } from '@/shared/lib/auth';
-import { listAuditLog, listDistinctAuditActions, listProjectsForPicker } from '@/modules/admin/data/queries';
+import {
+  AUDIT_PAGE_SIZE,
+  listAuditLog,
+  listDistinctAuditActions,
+  listProjectsForPicker,
+} from '@/modules/admin/data/queries';
 import { AdminPageShell } from '@/modules/admin/ui/admin-page-shell';
 import { AuditFilters } from '@/modules/admin/ui/audit-filters';
 import { AuditTable } from '@/modules/admin/ui/audit-table';
@@ -7,7 +12,13 @@ import { AuditTable } from '@/modules/admin/ui/audit-table';
 export default async function AdminAuditPage({
   searchParams,
 }: {
-  searchParams: Promise<{ actorEmail?: string; action?: string; projectId?: string; since?: string; until?: string }>;
+  searchParams: Promise<{
+    actorEmail?: string;
+    action?: string;
+    projectId?: string;
+    since?: string;
+    until?: string;
+  }>;
 }) {
   await requireGlobalAdmin();
   const params = await searchParams;
@@ -26,7 +37,7 @@ export default async function AdminAuditPage({
   return (
     <AdminPageShell>
       <AuditFilters actions={actions} projects={projects} current={params} />
-      <AuditTable rows={rows} />
+      <AuditTable rows={rows} limit={AUDIT_PAGE_SIZE} />
     </AdminPageShell>
   );
 }

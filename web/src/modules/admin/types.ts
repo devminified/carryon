@@ -17,6 +17,13 @@ export type ProjectWithSettings = ProjectRow & {
   notifyDigest: boolean;
 };
 
+export type AdminProjectStats = {
+  members: number;
+  admins: number;
+  sessions: number;
+  lastActivityAt: string | null;
+};
+
 // A project_members row plus the member's resolved GitHub login/email
 // (auth.users metadata isn't reachable via RLS — same reason list-
 // sessions' own Edge Function needs the service role).

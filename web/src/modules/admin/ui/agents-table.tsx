@@ -4,6 +4,7 @@ import { TableCard } from '@/shared/ui/table-card';
 import { formatRelativeTime } from '@/shared/lib/format/date';
 import { formatBytes } from '@/shared/lib/format/bytes';
 import { Badge } from '@/shared/ui/badge';
+import { StatTile } from '@/shared/ui/stat-tile';
 import type { HeartbeatWithLogin } from '../types';
 
 const STATUS_LABEL: Record<HeartbeatWithLogin['status'], string> = {
@@ -29,52 +30,73 @@ export function AgentsTable({ heartbeats }: { heartbeats: HeartbeatWithLogin[] }
   // `now` here (rather than defaulting inside formatRelativeTime,
   // CO-601) is always safe, never hydrated against a second instant.
   const now = new Date();
+  const count = (status: HeartbeatWithLogin['status']) =>
+    heartbeats.filter((h) => h.status === status).length;
+  const blocked = heartbeats.reduce((sum, h) => sum + h.blocked_sessions, 0);
+  const errors = heartbeats.reduce((sum, h) => sum + h.upload_errors, 0);
+  const stale = count('stale');
+  const offline = count('offline');
 
   return (
-    <TableCard className="mt-4">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Developer</TableHead>
-            <TableHead>Machine</TableHead>
-            <TableHead>OS</TableHead>
-            <TableHead>Version</TableHead>
-            <TableHead>Last check-in</TableHead>
-            <TableHead>Last upload</TableHead>
-            <TableHead>Bytes behind</TableHead>
-            <TableHead>Blocked sessions</TableHead>
-            {/* CO-504: counts since the last heartbeat, not an all-time
+    <>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <StatTile label="Machines" value={heartbeats.length} />
+        <StatTile label="Online" value={count('online')} tone="success" />
+        <StatTile label="Stale" value={stale} tone={stale > 0 ? 'warning' : 'default'} />
+        <StatTile label="Offline" value={offline} tone={offline > 0 ? 'destructive' : 'default'} />
+        <StatTile
+          label="Blocked sessions"
+          value={blocked}
+          tone={blocked > 0 ? 'destructive' : 'default'}
+        />
+        <StatTile label="Upload errors" value={errors} tone={errors > 0 ? 'warning' : 'default'} />
+      </div>
+      <TableCard className="mt-4">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Developer / machine</TableHead>
+              <TableHead>OS</TableHead>
+              <TableHead>Version</TableHead>
+              <TableHead>Last check-in</TableHead>
+              <TableHead>Last upload</TableHead>
+              <TableHead>Bytes behind</TableHead>
+              <TableHead>Blocked sessions</TableHead>
+              {/* CO-504: counts since the last heartbeat, not an all-time
               total — see internal/upload.Uploader.TakeCounts' own
               doc comment. */}
-            <TableHead>Errors</TableHead>
-            <TableHead>Redactions</TableHead>
-            <TableHead>Status</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {heartbeats.map((h) => (
-            <TableRow key={`${h.user_id}-${h.machine_id}`}>
-              <TableCell>{h.login ?? h.user_id}</TableCell>
-              <TableCell>{h.hostname}</TableCell>
-              <TableCell>{h.os ?? '—'}</TableCell>
-              <TableCell>{h.version}</TableCell>
-              <TableCell title={h.last_seen_at}>
-                {formatRelativeTime(h.last_seen_at, now)}
-              </TableCell>
-              <TableCell title={h.last_upload_at ?? undefined}>
-                {h.last_upload_at ? formatRelativeTime(h.last_upload_at, now) : '—'}
-              </TableCell>
-              <TableCell>{formatBytes(h.bytes_behind)}</TableCell>
-              <TableCell>{h.blocked_sessions}</TableCell>
-              <TableCell>{h.upload_errors}</TableCell>
-              <TableCell>{h.redactions_applied}</TableCell>
-              <TableCell>
-                <Badge className={STATUS_CLASS[h.status]}>{STATUS_LABEL[h.status]}</Badge>
-              </TableCell>
+              <TableHead>Errors</TableHead>
+              <TableHead>Redactions</TableHead>
+              <TableHead>Status</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </TableCard>
+          </TableHeader>
+          <TableBody>
+            {heartbeats.map((h) => (
+              <TableRow key={`${h.user_id}-${h.machine_id}`}>
+                <TableCell>
+                  <div className="text-foreground font-medium">{h.login ?? h.user_id}</div>
+                  <div className="text-muted-foreground font-mono text-xs">{h.hostname}</div>
+                </TableCell>
+                <TableCell>{h.os ?? '—'}</TableCell>
+                <TableCell>{h.version}</TableCell>
+                <TableCell title={h.last_seen_at}>
+                  {formatRelativeTime(h.last_seen_at, now)}
+                </TableCell>
+                <TableCell title={h.last_upload_at ?? undefined}>
+                  {h.last_upload_at ? formatRelativeTime(h.last_upload_at, now) : '—'}
+                </TableCell>
+                <TableCell>{formatBytes(h.bytes_behind)}</TableCell>
+                <TableCell>{h.blocked_sessions}</TableCell>
+                <TableCell>{h.upload_errors}</TableCell>
+                <TableCell>{h.redactions_applied}</TableCell>
+                <TableCell>
+                  <Badge className={STATUS_CLASS[h.status]}>{STATUS_LABEL[h.status]}</Badge>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableCard>
+    </>
   );
 }

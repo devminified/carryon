@@ -36,6 +36,12 @@ export function AddMemberForm({ projectId }: { projectId: string }) {
       className="border-border bg-card mt-4 flex flex-wrap items-end gap-3 rounded-lg border p-4"
     >
       <input type="hidden" {...register('projectId')} />
+      <div className="w-full">
+        <h2 className="text-foreground text-sm font-semibold">Add a member</h2>
+        <p className="text-muted-foreground text-xs">
+          A manual override stays in place when GitHub teams are synced.
+        </p>
+      </div>
       <div className="flex flex-col gap-1">
         <Label htmlFor="email">Email</Label>
         {/* suppressHydrationWarning — same Bitwarden-extension-injected-

@@ -35,7 +35,8 @@ export default function Loading() {
         </div>
         <Skeleton className="h-9 w-28" />
       </div>
-      <TableCard className="mt-4">
+      <Skeleton className="h-4 w-20" />
+      <TableCard className="mt-2">
         <Table>
           <TableHeader>
             <TableRow>

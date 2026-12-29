@@ -16,6 +16,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/shared/ui/alert-dialog';
+import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table';
@@ -98,7 +99,22 @@ function MemberRow({ member }: { member: MemberWithLogin }) {
 
   return (
     <TableRow>
-      <TableCell>{name}</TableCell>
+      <TableCell>
+        <div className="flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="bg-muted text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-medium uppercase"
+          >
+            {name.slice(0, 2)}
+          </span>
+          <div>
+            <div className="text-foreground font-medium">{name}</div>
+            {member.email && member.email !== name && (
+              <div className="text-muted-foreground text-xs">{member.email}</div>
+            )}
+          </div>
+        </div>
+      </TableCell>
       <TableCell>
         <Select value={optimisticRole} disabled={roleIsPending} onValueChange={onRoleChange}>
           <SelectTrigger size="sm">
@@ -110,14 +126,20 @@ function MemberRow({ member }: { member: MemberWithLogin }) {
             <SelectItem value="admin">admin</SelectItem>
           </SelectContent>
         </Select>
-        {roleState?.error && <span className="text-destructive ml-2 text-xs">{roleState.error}</span>}
-        <AlertDialog open={pendingDemoteTo !== null} onOpenChange={(open) => !open && setPendingDemoteTo(null)}>
+        {roleState?.error && (
+          <span className="text-destructive ml-2 text-xs">{roleState.error}</span>
+        )}
+        <AlertDialog
+          open={pendingDemoteTo !== null}
+          onOpenChange={(open) => !open && setPendingDemoteTo(null)}
+        >
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>Remove {name}&apos;s admin access?</AlertDialogTitle>
               <AlertDialogDescription>
-                They&apos;ll move to {pendingDemoteTo} and lose every admin-only action on this project —
-                managing members, redaction config, and viewing other projects&apos; audit logs.
+                They&apos;ll move to {pendingDemoteTo} and lose every admin-only action on this
+                project — managing members, redaction config, and viewing other projects&apos; audit
+                logs.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -134,7 +156,11 @@ function MemberRow({ member }: { member: MemberWithLogin }) {
           </AlertDialogContent>
         </AlertDialog>
       </TableCell>
-      <TableCell className="text-muted-foreground text-xs">{member.source}</TableCell>
+      <TableCell>
+        <Badge variant={member.source === 'manual' ? 'secondary' : 'outline'}>
+          {member.source}
+        </Badge>
+      </TableCell>
       <TableCell>
         <Button
           type="button"
@@ -151,8 +177,8 @@ function MemberRow({ member }: { member: MemberWithLogin }) {
             <AlertDialogHeader>
               <AlertDialogTitle>Remove {name} from this project?</AlertDialogTitle>
               <AlertDialogDescription>
-                They&apos;ll lose access immediately — they won&apos;t be able to see, pull, or resume any
-                session on this project until someone adds them back.
+                They&apos;ll lose access immediately — they won&apos;t be able to see, pull, or
+                resume any session on this project until someone adds them back.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -189,26 +215,26 @@ export function MembersTable({ members }: { members: MemberWithLogin[] }) {
 
   return (
     <TableCard className="mt-4">
-    <Table>
-      <TableHeader>
-        {headerGroups.map((headerGroup) => (
-          <TableRow key={headerGroup.id}>
-            {headerGroup.headers.map((header) => (
-              <TableHead key={header.id}>
-                {header.isPlaceholder
-                  ? null
-                  : flexRender(header.column.columnDef.header, header.getContext())}
-              </TableHead>
-            ))}
-          </TableRow>
-        ))}
-      </TableHeader>
-      <TableBody>
-        {table.getRowModel().rows.map((row) => (
-          <MemberRow key={row.id} member={row.original} />
-        ))}
-      </TableBody>
-    </Table>
+      <Table>
+        <TableHeader>
+          {headerGroups.map((headerGroup) => (
+            <TableRow key={headerGroup.id}>
+              {headerGroup.headers.map((header) => (
+                <TableHead key={header.id}>
+                  {header.isPlaceholder
+                    ? null
+                    : flexRender(header.column.columnDef.header, header.getContext())}
+                </TableHead>
+              ))}
+            </TableRow>
+          ))}
+        </TableHeader>
+        <TableBody>
+          {table.getRowModel().rows.map((row) => (
+            <MemberRow key={row.id} member={row.original} />
+          ))}
+        </TableBody>
+      </Table>
     </TableCard>
   );
 }

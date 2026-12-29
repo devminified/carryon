@@ -9,6 +9,9 @@ export default function Loading() {
   return (
     <AdminPageShell>
       <div className="border-border bg-card mb-6 flex flex-wrap items-end gap-3 rounded-lg border p-4">
+        <div className="w-full">
+          <Skeleton className="h-9 w-64 max-w-full" />
+        </div>
         <div className="flex flex-col gap-1">
           <Skeleton className="h-4 w-10" />
           <Skeleton className="h-9 w-40" />
@@ -21,11 +24,8 @@ export default function Loading() {
       </div>
       <ul className="space-y-2">
         {Array.from({ length: 4 }).map((_, i) => (
-          <li key={i} className="border-border bg-card rounded-lg border">
-            <div className="flex items-center justify-between px-4 py-3">
-              <Skeleton className="h-4 w-40" />
-              <Skeleton className="h-3 w-56" />
-            </div>
+          <li key={i}>
+            <Skeleton className="h-40 rounded-lg md:h-[74px]" />
           </li>
         ))}
       </ul>
