@@ -73,7 +73,7 @@ Requires Go 1.23+.
    carryon login
    ```
 
-   Opens your browser for a GitHub sign-in, then stores the session in your OS keychain.
+   Opens your browser for a GitHub sign-in, then stores the session in your OS keychain. It then shows the data notice and asks you to type `yes`; until you do, nothing is uploaded. See [the data policy](docs/data-policy.md).
 
 3. **Register the repo** you want captured (once per repo, by anyone — the first person to register a repo becomes its admin):
 

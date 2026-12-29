@@ -107,6 +107,7 @@ func TestDedicatedBucketIsolation(t *testing.T) {
 
 	ctx := context.Background()
 	client := api.NewClient(e2eAPIURL, e2eAnonKey)
+	e2eAcceptConsent(t, client, aliToken)
 
 	// --- a real dedicated bucket, created the same manual way an
 	// operator would for a client contract that requires physical
@@ -285,6 +286,7 @@ func TestUploadOverSizeLimitIsRefused(t *testing.T) {
 
 	ctx := context.Background()
 	client := api.NewClient(e2eAPIURL, e2eAnonKey)
+	e2eAcceptConsent(t, client, aliToken)
 
 	proj, err := client.RegisterProject(ctx, aliToken, "e2e-oversize-upload-test", "github.com/devminified/e2e-oversize-upload-test")
 	if err != nil {

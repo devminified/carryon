@@ -110,6 +110,12 @@ DEV_TOKENS="$(curl -sf -X POST "$LOCAL_API_URL/auth/v1/token?grant_type=password
 echo "$DEV_TOKENS" | jq -r '.refresh_token' > "$HOME/.carryon/credentials"
 chmod 600 "$HOME/.carryon/credentials"
 
+echo "== accepting the data policy (CO-309: no consent, no upload) =="
+curl -sf -X POST "$LOCAL_API_URL/functions/v1/record-consent" \
+  -H "apikey: $LOCAL_ANON_KEY" -H "authorization: Bearer $(echo "$DEV_TOKENS" | jq -r '.access_token')" \
+  -H "content-type: application/json" \
+  -d '{"policyVersion": 1}' >/dev/null
+
 echo "== running the scripted headless session =="
 mkdir -p "$FIXTURE_REPO"
 git -C "$FIXTURE_REPO" init -q

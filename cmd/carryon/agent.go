@@ -12,6 +12,7 @@ import (
 	"github.com/devminified/carryon/internal/api"
 	"github.com/devminified/carryon/internal/auth"
 	"github.com/devminified/carryon/internal/config"
+	"github.com/devminified/carryon/internal/consent"
 	"github.com/devminified/carryon/internal/filter"
 	"github.com/devminified/carryon/internal/logfile"
 	"github.com/devminified/carryon/internal/redact"
@@ -93,6 +94,23 @@ func (l *lazyAPI) matchProject(ctx context.Context, canonicalRemote string) (*ap
 		return nil, err
 	}
 	return client.MatchProject(ctx, token, canonicalRemote)
+}
+
+// consentAccepted matches consent.Config's Accepted (CO-309).
+func (l *lazyAPI) consentAccepted(ctx context.Context) (bool, error) {
+	client, provider, err := l.resolve()
+	if err != nil {
+		return false, fmt.Errorf("agent: %w", err)
+	}
+	token, err := provider.AccessToken(ctx)
+	if err != nil {
+		return false, err
+	}
+	current, err := client.GetConsent(ctx, token)
+	if err != nil {
+		return false, err
+	}
+	return current.Accepted, nil
 }
 
 // client and accessToken expose the same lazy resolution as matchProject,
@@ -311,8 +329,13 @@ func (p *agentProgram) Start(kservice.Service) error {
 	if err != nil {
 		return fmt.Errorf("agent: %w", err)
 	}
+	consentGate := consent.New(consent.Config{
+		Inner:      realUploader,
+		Accepted:   lazy.consentAccepted,
+		MarkerPath: filepath.Join(carryonDir, consent.MarkerFile),
+	})
 	uploader := filter.New(filter.Config{
-		Inner:        realUploader,
+		Inner:        consentGate,
 		MatchProject: lazy.matchProject,
 		SkippedPath:  filepath.Join(carryonDir, "skipped-repos.json"),
 	})

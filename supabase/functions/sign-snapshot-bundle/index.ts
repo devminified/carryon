@@ -18,6 +18,7 @@
 // from the caller's own JWT.
 
 import { z } from "npm:zod@4.6.7";
+import { refuseWithoutConsent } from "../_shared/consent.ts";
 import { errorResponse, json } from "../_shared/http.ts";
 import { bundleObjectKey } from "../_shared/snapshots.ts";
 import { memberRole } from "../_shared/membership.ts";
@@ -96,6 +97,9 @@ export async function handle(
   if (!role) {
     return errorResponse(403, "forbidden");
   }
+
+  const refusal = await refuseWithoutConsent(admin, user.id);
+  if (refusal) return refusal;
 
   // CO-305: resolve which bucket this project's bytes belong in.
   const { data: project, error: projectErr } = await admin

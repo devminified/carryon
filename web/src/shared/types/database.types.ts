@@ -237,6 +237,50 @@ export type Database = {
           },
         ]
       }
+      consent_policies: {
+        Row: {
+          notice: string
+          published_at: string
+          version: number
+        }
+        Insert: {
+          notice: string
+          published_at?: string
+          version: number
+        }
+        Update: {
+          notice?: string
+          published_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
+      consents: {
+        Row: {
+          accepted_at: string
+          policy_version: number
+          user_id: string
+        }
+        Insert: {
+          accepted_at?: string
+          policy_version: number
+          user_id: string
+        }
+        Update: {
+          accepted_at?: string
+          policy_version?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consents_policy_version_fkey"
+            columns: ["policy_version"]
+            isOneToOne: false
+            referencedRelation: "consent_policies"
+            referencedColumns: ["version"]
+          },
+        ]
+      }
       observability_alert_state: {
         Row: {
           alert_key: string
@@ -672,6 +716,7 @@ export type Database = {
         }
       }
       fleet_upload_error_rate: { Args: never; Returns: number }
+      has_current_consent: { Args: { p_user_id: string }; Returns: boolean }
       has_role: {
         Args: {
           p_min_role: Database["public"]["Enums"]["project_role"]

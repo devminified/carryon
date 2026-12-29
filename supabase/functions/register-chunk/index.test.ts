@@ -8,6 +8,7 @@ function fakeUser(id = "u1"): any {
 
 function fakeDeps(opts: {
   user?: unknown;
+  consented?: boolean;
   // deno-lint-ignore no-explicit-any
   member?: { data?: any; error?: any };
   // deno-lint-ignore no-explicit-any
@@ -24,6 +25,8 @@ function fakeDeps(opts: {
     requireUser: () => Promise.resolve(opts.user as never),
     adminClient: () =>
       ({
+        rpc: () =>
+          Promise.resolve({ data: opts.consented ?? true, error: null }),
         from(table: string) {
           if (table === "project_members") {
             return {
@@ -267,4 +270,17 @@ Deno.test("surfaces a signing failure as 500", async () => {
 
   const res = await handle(req(validBody()), deps);
   assertEquals(res.status, 500);
+});
+
+Deno.test("CO-309: refuses a member with no current consent", async () => {
+  const res = await handle(
+    req(validBody()),
+    fakeDeps({
+      user: fakeUser(),
+      member: { data: { role: "resumer" }, error: null },
+      consented: false,
+    }),
+  );
+  assertEquals(res.status, 403);
+  assertEquals((await res.json()).error, "consent_required");
 });

@@ -122,6 +122,7 @@ func TestRedactionNFR07AgainstLocalSupabase(t *testing.T) {
 
 	ctx := context.Background()
 	client := api.NewClient(e2eAPIURL, e2eAnonKey)
+	e2eAcceptConsent(t, client, aliToken)
 	root := t.TempDir()
 	secrets := redTeamSecrets()
 

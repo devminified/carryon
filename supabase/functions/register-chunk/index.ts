@@ -30,6 +30,7 @@
 // client whose contract requires physical separation.
 
 import { z } from "npm:zod@4.6.7";
+import { refuseWithoutConsent } from "../_shared/consent.ts";
 import { errorResponse, json } from "../_shared/http.ts";
 import { chunkObjectKey } from "../_shared/chunks.ts";
 import { memberRole } from "../_shared/membership.ts";
@@ -116,6 +117,9 @@ export async function handle(
   if (!role) {
     return errorResponse(403, "forbidden");
   }
+
+  const refusal = await refuseWithoutConsent(admin, user.id);
+  if (refusal) return refusal;
 
   // CO-305: a project normally shares the default bucket; a client
   // with a dedicated one (projects.bucket) gets its chunks stored
