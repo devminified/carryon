@@ -22,7 +22,12 @@ export function StatTile({
   return (
     <div className="border-border bg-card min-w-0 rounded-lg border p-4">
       <p className="text-muted-foreground text-xs">{label}</p>
-      <p className={cn('mt-1 text-2xl font-semibold tabular-nums', TONES[tone])}>{value}</p>
+      {value === null ? (
+        // Kept at the number's height so tiles line up, but quiet.
+        <p className="text-muted-foreground mt-1 text-sm leading-8">No data yet</p>
+      ) : (
+        <p className={cn('mt-1 text-2xl font-semibold tabular-nums', TONES[tone])}>{value}</p>
+      )}
       {hint && <p className="text-muted-foreground mt-1 text-xs">{hint}</p>}
     </div>
   );

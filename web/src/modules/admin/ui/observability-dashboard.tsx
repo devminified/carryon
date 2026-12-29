@@ -21,12 +21,16 @@ export function ObservabilityDashboardView({ dashboard }: { dashboard: Observabi
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <StatTile
             label="Cloud lag (p50 / p95)"
-            value={`${formatSeconds(dashboard.lagP50Seconds)} / ${formatSeconds(dashboard.lagP95Seconds)}`}
+            value={
+              dashboard.lagP50Seconds === null && dashboard.lagP95Seconds === null
+                ? null
+                : `${formatSeconds(dashboard.lagP50Seconds)} / ${formatSeconds(dashboard.lagP95Seconds)}`
+            }
             hint="Delay between work on a laptop and its upload."
           />
           <StatTile
             label="Fleet upload error rate"
-            value={formatRate(dashboard.fleetErrorRate)}
+            value={dashboard.fleetErrorRate === null ? null : formatRate(dashboard.fleetErrorRate)}
             hint="Failed upload attempts reported by agents."
           />
         </div>
@@ -49,12 +53,20 @@ export function ObservabilityDashboardView({ dashboard }: { dashboard: Observabi
             />
             <StatTile
               label="Summary job latency (p50 / p95)"
-              value={`${formatMillis(dashboard.summarizeJobP50Ms)} / ${formatMillis(dashboard.summarizeJobP95Ms)}`}
+              value={
+                dashboard.summarizeJobP50Ms === null && dashboard.summarizeJobP95Ms === null
+                  ? null
+                  : `${formatMillis(dashboard.summarizeJobP50Ms)} / ${formatMillis(dashboard.summarizeJobP95Ms)}`
+              }
               hint="Time taken by one summary run."
             />
             <StatTile
               label="Summary job failure rate, last 24h"
-              value={formatRate(dashboard.summarizeJobFailureRate)}
+              value={
+                dashboard.summarizeJobFailureRate === null
+                  ? null
+                  : formatRate(dashboard.summarizeJobFailureRate)
+              }
               hint="Runs that gave up without a summary."
             />
           </div>
