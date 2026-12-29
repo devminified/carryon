@@ -108,10 +108,10 @@ carryon/
 │       │   │   └── viewer/                                     CO-403: the session viewer, its own types/data/lib/hooks/ui — big enough a sub-feature to get its own subtree rather than crowd the module's top level
 │       │   │       ├── types.ts
 │       │   │       ├── data/queries.ts    getSessionTranscript() — calls get-session-transcript, collapses its 403/404 to notFound(); getSessionFamily() (CO-404) — calls get-session-family, collapses 403/404 to an empty tree (not notFound — getSessionTranscript already proved the session's real)
-│       │   │       ├── lib/               parse-transcript.ts (the real Claude Code JSONL schema), zstd.ts (WASM decode, see next.config.ts's resolveAlias note), fetch-transcript.ts, correlate.ts (tool_use/tool_result pairing), tool-summary.ts, group-chunks.ts, build-family-tree.ts (CO-404: groups FamilyNodes by parentId for the tree UI)
+│       │   │       ├── lib/               parse-transcript.ts (the real Claude Code JSONL schema), display.ts (which lines and blocks are drawn; internal bookkeeping is not), zstd.ts (WASM decode, see next.config.ts's resolveAlias note), fetch-transcript.ts, correlate.ts (tool_use/tool_result pairing), tool-summary.ts, group-chunks.ts, build-family-tree.ts (CO-404: groups FamilyNodes by parentId for the tree UI)
 │       │   │       ├── hooks/use-transcript.ts   progressive per-chunk loading
 │       │   │       └── ui/                prose Markdown, redaction highlighting, collapsible tool calls + diffs, virtualized (@tanstack/react-virtual), side panel, subagent streams, family-tree.tsx (CO-404: the fork lineage tree, rendered in the side panel), rename-control.tsx (CO-405: renames a session from the side panel, shown only when the page's own canRename check — owner or admin — passes)
-│       │   ├── projects/               types.ts, data/queries.ts (CO-401: listProjectsForCurrentUser, getProjectForCurrentUser), ui/project-switcher.tsx
+│       │   ├── projects/               types.ts, data/queries.ts (CO-401: listProjectsForCurrentUser, getProjectForCurrentUser), ui/project-switcher.tsx, ui/project-card.tsx (the overview page's cards, fed by getProjectStats's count-only queries)
 │       │   └── admin/                  CO-410's admin console (six pages as of CO-504) — types.ts, schemas.ts (looseUuid: Zod's own z.string().uuid() rejects seed.sql's non-RFC-strict fake IDs, see schemas.ts's own comment)
 │       │       ├── data/queries.ts     every read here runs on the service-role client (createAdminClient()) — requireGlobalAdmin() already ran first, see auth.md
 │       │       ├── data/actions.ts     registerProjectAction, updateProjectSettingsAction, add/update/removeMember*Action, updateRedactionConfigAction — every one logs its own audit_log row (logAdminAction)
@@ -124,7 +124,7 @@ carryon/
 │       │   ├── types/{database.types.ts, auth.ts, common.ts}  # database.types.ts is generated — DO NOT EDIT
 │       │   ├── lib/{supabase/{client,server,admin}.ts, format/, auth.ts, utils.ts, edge-function.ts}  edge-function.ts (CO-403): server-side caller for Edge Functions outside the RLS-scoped table reads most of this app uses — same apikey/Authorization headers internal/api.Client.post uses
 │       │   ├── node-builtin-stub.js    empty fs/path shim for zstd-codec's Emscripten bundle (CO-403) — see next.config.ts's turbopack.resolveAlias comment; not a real polyfill, the Node-only code path it stands in for is dead in a browser
-│       │   └── ui/                     reusable presentational components, shadcn generated code; page-header, empty-state, native-select, table-card and rail-link are the app's own shared pieces (ui.md)
+│       │   └── ui/                     reusable presentational components, shadcn generated code; page-header, empty-state, native-select, table-card, rail-link, app-header and devminified-logo (logo files in brand/) are the app's own shared pieces (ui.md)
 │       └── proxy.ts                    auth refresh, route protection — Next.js 16 renamed middleware.ts to proxy.ts (same mechanism); see node_modules/next/dist/docs/.../middleware.md. Also the real 404 enforcement for /p/[project], /sessions/[id], and /admin/* (CO-402/403/410) — see auth.md's "404 gotcha"
 │
 ├── docs/                                long-form specs, requirements, decisions — e.g. docs/co-302-role-matrix.md

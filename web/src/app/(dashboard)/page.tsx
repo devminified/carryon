@@ -1,6 +1,6 @@
-import Link from 'next/link';
-import { ChevronRight, FolderGit2 } from 'lucide-react';
-import { listProjectsForCurrentUser } from '@/modules/projects/data/queries';
+import { getProjectStats, listProjectsForCurrentUser } from '@/modules/projects/data/queries';
+import { ProjectCard } from '@/modules/projects/ui/project-card';
+import { getCurrentRole } from '@/shared/lib/auth';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { PageHeader } from '@/shared/ui/page-header';
 
@@ -19,20 +19,24 @@ export default async function OverviewPage() {
     );
   }
 
+  const cards = await Promise.all(
+    projects.map(async (project) => {
+      const [stats, role] = await Promise.all([
+        getProjectStats(project.id),
+        getCurrentRole(project.id),
+      ]);
+      return { project, stats, role };
+    }),
+  );
+  const now = new Date();
+
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Projects" />
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {projects.map((p) => (
-          <li key={p.id}>
-            <Link
-              href={`/p/${p.id}`}
-              className="border-border bg-card text-foreground hover:border-primary/60 hover:bg-muted flex items-center gap-3 rounded-lg border p-4 transition-colors"
-            >
-              <FolderGit2 aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
-              <span className="min-w-0 flex-1 truncate text-sm font-medium">{p.name}</span>
-              <ChevronRight aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
-            </Link>
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {cards.map(({ project, stats, role }) => (
+          <li key={project.id}>
+            <ProjectCard project={project} stats={stats} role={role} now={now} />
           </li>
         ))}
       </ul>

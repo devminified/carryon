@@ -1,3 +1,4 @@
+import { isHiddenEntry } from './display';
 import type { ContentBlock, TranscriptEntry } from './parse-transcript';
 
 type ToolResultBlock = Extract<ContentBlock, { type: 'tool_result' }>;
@@ -35,5 +36,5 @@ export function isPureToolResultMessage(entry: TranscriptEntry): boolean {
 }
 
 export function visibleEntries(entries: TranscriptEntry[]): TranscriptEntry[] {
-  return entries.filter((e) => !isPureToolResultMessage(e));
+  return entries.filter((e) => !isPureToolResultMessage(e) && !isHiddenEntry(e));
 }

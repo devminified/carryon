@@ -18,7 +18,16 @@ export type ContentBlock =
   | { type: 'unknown'; raw: unknown };
 
 export type TranscriptEntry =
-  | { kind: 'message'; role: 'user' | 'assistant'; uuid: string | null; blocks: ContentBlock[] }
+  | {
+      kind: 'message';
+      role: 'user' | 'assistant';
+      uuid: string | null;
+      blocks: ContentBlock[];
+      // Text Claude Code injected itself, not typed by the developer.
+      isMeta?: true;
+      // The recap written when a long conversation is compacted.
+      isCompactSummary?: true;
+    }
   | { kind: 'summary'; uuid: string | null; summary: string }
   | { kind: 'unknown'; raw: unknown };
 
@@ -94,6 +103,8 @@ export function parseTranscriptLine(line: string): TranscriptEntry {
       role: raw.message.role,
       uuid: typeof raw.uuid === 'string' ? raw.uuid : null,
       blocks: parseContent(raw.message.content),
+      ...(raw.isMeta === true && { isMeta: true as const }),
+      ...(raw.isCompactSummary === true && { isCompactSummary: true as const }),
     };
   }
 

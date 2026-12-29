@@ -1,6 +1,6 @@
 import 'server-only';
 import { createClient } from '@/shared/lib/supabase/server';
-import type { ProjectRow } from '../types';
+import type { ProjectRow, ProjectStats } from '../types';
 
 // RLS ("members_can_read_their_projects") is what actually scopes this to
 // the caller's own projects — no membership list computed here.
@@ -30,4 +30,43 @@ export async function getProjectForCurrentUser(projectId: string): Promise<Proje
     .maybeSingle();
   if (error) throw error;
   return data;
+}
+
+// Count-only (head) queries, so no rows are downloaded and PostgREST's
+// max_rows never truncates a total. RLS scopes every one of them.
+export async function getProjectStats(projectId: string): Promise<ProjectStats> {
+  const supabase = await createClient();
+  const sessionCount = () =>
+    supabase
+      .from('sessions')
+      .select('id', { count: 'exact', head: true })
+      .eq('project_id', projectId);
+
+  const [sessions, live, blocked, members, latest] = await Promise.all([
+    sessionCount(),
+    sessionCount().eq('status', 'live'),
+    sessionCount().eq('outcome', 'blocked'),
+    supabase
+      .from('project_members')
+      .select('user_id', { count: 'exact', head: true })
+      .eq('project_id', projectId),
+    supabase
+      .from('sessions')
+      .select('last_activity_at')
+      .eq('project_id', projectId)
+      .order('last_activity_at', { ascending: false })
+      .limit(1),
+  ]);
+
+  for (const { error } of [sessions, live, blocked, members, latest]) {
+    if (error) throw error;
+  }
+
+  return {
+    sessions: sessions.count ?? 0,
+    live: live.count ?? 0,
+    blocked: blocked.count ?? 0,
+    members: members.count ?? 0,
+    lastActivityAt: latest.data?.[0]?.last_activity_at ?? null,
+  };
 }

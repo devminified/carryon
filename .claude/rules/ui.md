@@ -3,6 +3,7 @@
 Applies to every screen. Colour tokens live in `web/src/app/globals.css`; use them, never raw Tailwind colours.
 
 - **Page heading:** `shared/ui/page-header.tsx`. Actions go on its right.
+- **Brand:** `shared/ui/app-header.tsx` carries Carryon and the Devminified logo (`shared/ui/devminified-logo.tsx`, one file per colour scheme) on every dashboard screen; sign-in screens show both, without a card.
 - **Empty states:** `shared/ui/empty-state.tsx`, one sentence saying what to do or why it is empty.
 - **Controls:** `Button`, `Input`, `Textarea`, `Select` from `shared/ui/`. A native `<select>` uses `NativeSelect` (keeps zero-JS forms working). A link that acts as a button uses `Button asChild` or `buttonVariants`.
 - **Tables:** `shared/ui/table.tsx` inside `TableCard`.
