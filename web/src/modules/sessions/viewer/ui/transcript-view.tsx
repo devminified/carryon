@@ -5,7 +5,17 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { useStream } from '../hooks/use-transcript';
 import { buildToolResultMap, visibleEntries } from '../lib/correlate';
 import type { ManifestChunk } from '../lib/fetch-transcript';
+import type { TranscriptEntry } from '../lib/parse-transcript';
 import { EntryRow } from './entry-row';
+
+function sameSpeaker(previous: TranscriptEntry | undefined, entry: TranscriptEntry): boolean {
+  return (
+    previous?.kind === 'message' &&
+    entry.kind === 'message' &&
+    previous.role === entry.role &&
+    !previous.isCompactSummary
+  );
+}
 
 // Virtualized so a 200MB session's thousands of entries stay
 // responsive (CO-403's own testing point: "first content in under 2
@@ -26,7 +36,11 @@ export function TranscriptView({ apiUrl, chunks }: { apiUrl: string; chunks: Man
   });
 
   if (error) {
-    return <p className="text-destructive text-sm">Couldn&apos;t load the transcript: {error}</p>;
+    return (
+      <p className="text-destructive text-sm wrap-anywhere">
+        Couldn&apos;t load the transcript: {error}
+      </p>
+    );
   }
 
   if (visible.length === 0 && loading) {
@@ -48,7 +62,7 @@ export function TranscriptView({ apiUrl, chunks }: { apiUrl: string; chunks: Man
   return (
     <div
       ref={parentRef}
-      className="h-[70vh] overflow-y-auto pr-2 lg:h-[calc(100vh-3rem)]"
+      className="h-[70vh] overflow-y-auto pr-2 lg:h-[calc(100vh-6rem)]"
       data-testid="transcript-scroll"
     >
       <div style={{ height: virtualizer.getTotalSize(), position: 'relative', width: '100%' }}>
@@ -65,7 +79,11 @@ export function TranscriptView({ apiUrl, chunks }: { apiUrl: string; chunks: Man
               transform: `translateY(${item.start}px)`,
             }}
           >
-            <EntryRow entry={visible[item.index]} toolResults={toolResults} />
+            <EntryRow
+              entry={visible[item.index]}
+              toolResults={toolResults}
+              showLabel={!sameSpeaker(visible[item.index - 1], visible[item.index])}
+            />
           </div>
         ))}
       </div>

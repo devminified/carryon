@@ -7,8 +7,10 @@ import remarkGfm from 'remark-gfm';
 // Markdown, no raw HTML, same rule as the viewer's own anti-pattern
 // entry).
 export function MarkdownText({ text }: { text: string }) {
+  // The typography plugin's body grey is softer than --foreground; a
+  // message should be the most prominent thing on the page.
   return (
-    <div className="prose prose-sm dark:prose-invert max-w-none">
+    <div className="prose prose-sm dark:prose-invert text-foreground max-w-none [--tw-prose-body:var(--foreground)] [--tw-prose-invert-body:var(--foreground)]">
       <ReactMarkdown remarkPlugins={[remarkGfm]}>{text}</ReactMarkdown>
     </div>
   );

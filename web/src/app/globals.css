@@ -19,6 +19,8 @@
    three: every current use is a tinted background + colored text
    badge, never a solid fill needing a contrasting foreground. */
 :root {
+  /* Date picker icons, native dropdowns and scrollbars follow this. */
+  color-scheme: light;
   --background: #ffffff;
   --foreground: #1f2328;
   --card: #ffffff;
@@ -45,6 +47,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
+    color-scheme: dark;
     --background: #08090a;
     --foreground: #f7f8f8;
     --card: #0d0e10;

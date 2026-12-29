@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
+import { rawType } from '../lib/display';
 import type { ContentBlock } from '../lib/parse-transcript';
 import { summarizeToolCall } from '../lib/tool-summary';
 import { Button } from '@/shared/ui/button';
@@ -13,7 +14,13 @@ type ToolResultBlock = Extract<ContentBlock, { type: 'tool_result' }>;
 
 function resultText(content: ToolResultBlock['content']): string {
   if (typeof content === 'string') return content;
-  return content.map((b) => (b.type === 'text' ? b.text : JSON.stringify(b))).join('\n');
+  return content
+    .map((b) => {
+      if (b.type === 'text') return b.text;
+      // never print an image's base64
+      return b.type === 'unknown' && rawType(b.raw) === 'image' ? '[image]' : JSON.stringify(b);
+    })
+    .join('\n');
 }
 
 export function ToolCall({
@@ -31,22 +38,24 @@ export function ToolCall({
     typeof toolUse.input.new_string === 'string';
 
   return (
-    <div className="border-border bg-background my-1.5 overflow-hidden rounded-md border">
+    <div className="border-border/60 bg-background my-1 w-full overflow-hidden rounded-md border">
       <Button
         type="button"
         variant="ghost"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="h-auto w-full justify-start gap-2 rounded-none px-2 py-1.5 text-left text-sm font-normal whitespace-normal"
+        className="text-muted-foreground h-auto w-full justify-start gap-2 rounded-none px-2 py-1 text-left text-xs font-normal"
       >
         {open ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" />}
-        <span className="min-w-0 font-mono wrap-anywhere">{summary}</span>
+        <span title={summary} className="min-w-0 truncate font-mono">
+          {summary}
+        </span>
         {result?.isError && (
-          <span className="bg-destructive/10 text-destructive dark:bg-destructive/20 rounded px-1.5 text-xs">
+          <span className="bg-destructive/10 text-destructive dark:bg-destructive/20 shrink-0 rounded px-1.5">
             error
           </span>
         )}
-        {!result && <span className="text-muted-foreground text-xs">running…</span>}
+        {!result && <span className="shrink-0">running…</span>}
       </Button>
       {open && (
         <div className="border-border border-t p-2">
