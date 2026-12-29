@@ -51,7 +51,7 @@ export function PinButton({
       aria-label={optimisticPinned ? 'Unpin session' : 'Pin session'}
       aria-pressed={optimisticPinned}
       className={
-        optimisticPinned ? 'text-foreground' : 'text-muted-foreground/40 hover:text-muted-foreground'
+        optimisticPinned ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
       }
     >
       {optimisticPinned ? <PinOff className="size-4" /> : <Pin className="size-4" />}

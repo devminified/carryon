@@ -61,7 +61,7 @@ export default async function SessionViewerPage({ params }: { params: Promise<{ 
   const now = new Date().toISOString();
 
   return (
-    <div className="flex gap-6">
+    <div className="flex flex-col gap-6 lg:flex-row">
       <div className="min-w-0 flex-1">
         <TranscriptView apiUrl={apiUrl} chunks={mainChunks} />
         <SubagentStreams apiUrl={apiUrl} streams={byStream} />

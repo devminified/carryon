@@ -1,4 +1,5 @@
 import { SessionTableSkeleton } from '@/modules/sessions/ui/session-table-skeleton';
+import { PageHeader } from '@/shared/ui/page-header';
 import { Skeleton } from '@/shared/ui/skeleton';
 
 // Mirrors ProjectPage's own shape: a project-name heading, the filter
@@ -7,10 +8,10 @@ import { Skeleton } from '@/shared/ui/skeleton';
 export default function Loading() {
   return (
     <div className="flex flex-col gap-4">
-      <Skeleton className="h-6 w-48" />
-      <div className="border-border flex flex-wrap items-center gap-2 border-b pb-4">
+      <PageHeader title="Sessions" actions={<Skeleton className="h-7 w-40" />} />
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         {Array.from({ length: 8 }).map((_, i) => (
-          <Skeleton key={i} className="h-8 w-32" />
+          <Skeleton key={i} className="h-8 sm:w-32" />
         ))}
       </div>
       <SessionTableSkeleton />

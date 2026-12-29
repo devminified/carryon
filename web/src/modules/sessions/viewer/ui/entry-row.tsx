@@ -24,7 +24,7 @@ function Block({
       return null;
     case 'unknown':
       return (
-        <pre className="bg-border/50 text-muted-foreground overflow-x-auto rounded p-2 text-xs">
+        <pre className="bg-muted text-muted-foreground overflow-x-auto rounded-md p-2 text-xs">
           {JSON.stringify(block.raw, null, 2)}
         </pre>
       );
@@ -53,7 +53,7 @@ export function EntryRow({
           Unrecognized line — shown as raw JSON so a future Claude Code format degrades gracefully
           instead of breaking the viewer.
         </p>
-        <pre className="bg-border/50 overflow-x-auto rounded p-2 text-xs">
+        <pre className="bg-muted overflow-x-auto rounded-md p-2 text-xs">
           {JSON.stringify(entry.raw, null, 2)}
         </pre>
       </div>
@@ -63,10 +63,14 @@ export function EntryRow({
   const align = entry.role === 'user' ? 'items-end' : 'items-start';
   return (
     <div className={`my-3 flex flex-col ${align}`}>
-      <span className="text-muted-foreground mb-1 text-xs">
+      <span className="text-muted-foreground mb-1 text-xs font-medium">
         {entry.role === 'user' ? 'Developer' : 'Claude'}
       </span>
-      <div className="border-border max-w-3xl rounded-lg border px-3 py-2">
+      <div
+        className={`max-w-full min-w-0 rounded-lg border px-3 py-2 sm:max-w-3xl ${
+          entry.role === 'user' ? 'border-primary/30 bg-primary/5' : 'border-border bg-card'
+        }`}
+      >
         {entry.blocks.map((block, i) => (
           <Block key={i} block={block} toolResults={toolResults} />
         ))}

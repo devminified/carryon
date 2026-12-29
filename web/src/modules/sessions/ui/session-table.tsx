@@ -13,6 +13,7 @@ import { formatRelativeTime } from '@/shared/lib/format/date';
 import { formatBytes } from '@/shared/lib/format/bytes';
 import { AI_ENABLED } from '@/shared/lib/ai-enabled';
 import { DataTable } from '@/shared/ui/data-table';
+import { EmptyState } from '@/shared/ui/empty-state';
 import { LIVE_ACTIVITY_WINDOW_MS, type SessionListFilters, type SessionListItem } from '../types';
 
 // CO-704: columns live here, not a separate session-table-columns.tsx
@@ -47,16 +48,19 @@ function useSessionColumns(
       {
         id: 'session',
         header: 'Session',
-        meta: { cellClassName: 'whitespace-normal' },
+        meta: { cellClassName: 'whitespace-normal min-w-72 py-3' },
         cell: ({ row }) => {
           const s = row.original;
           return (
             <>
-              <Link href={`/sessions/${s.id}`} className="text-foreground font-medium underline">
+              <Link
+                href={`/sessions/${s.id}`}
+                className="text-foreground font-medium hover:underline"
+              >
                 {s.title ?? '(untitled session)'}
               </Link>
               {s.summary && (
-                <p className="text-muted-foreground line-clamp-2 text-xs">{s.summary}</p>
+                <p className="text-muted-foreground mt-0.5 line-clamp-2 text-xs">{s.summary}</p>
               )}
               {/* CO-501: the passage search_sessions matched this session on —
                   only present on a semantic-search result, never the plain list. */}
@@ -65,7 +69,7 @@ function useSessionColumns(
                   “{s.matchingPassage}”
                 </p>
               )}
-              <div className="text-muted-foreground/70 flex items-center gap-1 text-xs">
+              <div className="text-muted-foreground mt-1 flex items-center gap-1 text-xs">
                 {s.summary && (
                   <span>
                     AI-generated
@@ -189,9 +193,7 @@ export function SessionTable({
         columns={columns}
         data={items}
         getRowId={(item) => item.id}
-        emptyState={
-          <p className="text-muted-foreground text-sm">No sessions match these filters.</p>
-        }
+        emptyState={<EmptyState>No sessions match these filters.</EmptyState>}
       />
     </>
   );

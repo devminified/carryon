@@ -89,7 +89,7 @@ export function ProjectSettingsForm({ project }: { project: ProjectWithSettings 
   return (
     <form
       onSubmit={handleSubmit(onValid)}
-      className="grid grid-cols-2 gap-3 pt-3 text-sm md:grid-cols-3"
+      className="grid grid-cols-1 gap-3 pt-3 text-sm sm:grid-cols-2 md:grid-cols-3"
     >
       <input type="hidden" {...register('projectId')} />
 
@@ -119,7 +119,7 @@ export function ProjectSettingsForm({ project }: { project: ProjectWithSettings 
         control={control}
         name="closed"
         render={({ field }) => (
-          <Label htmlFor={fieldId('closed')} className="flex items-center gap-2 pt-5">
+          <Label htmlFor={fieldId('closed')} className="flex items-center gap-2 sm:pt-5">
             <Checkbox
               id={fieldId('closed')}
               checked={field.value}
@@ -165,7 +165,7 @@ export function ProjectSettingsForm({ project }: { project: ProjectWithSettings 
         {errors.teamAdmin && <p className="text-destructive text-xs">{errors.teamAdmin.message}</p>}
       </div>
 
-      <div className="col-span-2 flex flex-col gap-1">
+      <div className="flex flex-col gap-1 sm:col-span-2">
         <Label htmlFor={fieldId('slackWebhookUrl')} className="text-xs font-medium">
           Slack webhook URL
         </Label>
@@ -179,7 +179,7 @@ export function ProjectSettingsForm({ project }: { project: ProjectWithSettings 
         )}
       </div>
 
-      <div className="col-span-2 flex flex-col gap-1">
+      <div className="flex flex-col gap-1 sm:col-span-2">
         <Label htmlFor={fieldId('mattermostWebhookUrl')} className="text-xs font-medium">
           Mattermost webhook URL
         </Label>
@@ -197,7 +197,7 @@ export function ProjectSettingsForm({ project }: { project: ProjectWithSettings 
         control={control}
         name="notifyDigest"
         render={({ field }) => (
-          <Label htmlFor={fieldId('notifyDigest')} className="flex items-center gap-2 pt-5">
+          <Label htmlFor={fieldId('notifyDigest')} className="flex items-center gap-2 sm:pt-5">
             <Checkbox
               id={fieldId('notifyDigest')}
               checked={field.value}

@@ -1,4 +1,7 @@
+'use client';
+
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 const TABS = [
   { href: '/admin/projects', label: 'Projects' },
@@ -10,17 +13,30 @@ const TABS = [
 ] as const;
 
 export function AdminNav() {
+  const pathname = usePathname();
+
   return (
-    <nav className="border-border mb-6 flex gap-4 border-b pb-2 text-sm">
-      {TABS.map((tab) => (
-        <Link
-          key={tab.href}
-          href={tab.href}
-          className="text-muted-foreground hover:text-foreground"
-        >
-          {tab.label}
-        </Link>
-      ))}
+    <nav
+      aria-label="Admin sections"
+      className="border-border my-4 flex gap-1 overflow-x-auto border-b text-sm"
+    >
+      {TABS.map((tab) => {
+        const active = pathname.startsWith(tab.href);
+        return (
+          <Link
+            key={tab.href}
+            href={tab.href}
+            aria-current={active ? 'page' : undefined}
+            className={`-mb-px border-b-2 px-3 py-2 whitespace-nowrap ${
+              active
+                ? 'border-primary text-foreground font-medium'
+                : 'text-muted-foreground hover:text-foreground border-transparent'
+            }`}
+          >
+            {tab.label}
+          </Link>
+        );
+      })}
     </nav>
   );
 }

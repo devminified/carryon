@@ -1,3 +1,4 @@
+import { EmptyState } from '@/shared/ui/empty-state';
 import { requireGlobalAdmin } from '@/shared/lib/auth';
 import { listMembersForProject, listProjectsForPicker } from '@/modules/admin/data/queries';
 import { AdminPageShell } from '@/modules/admin/ui/admin-page-shell';
@@ -24,7 +25,7 @@ export default async function AdminMembersPage({
           <AddMemberForm projectId={projectId} />
         </>
       ) : (
-        <p className="text-muted-foreground mt-4 text-sm">Pick a project to view and manage its members.</p>
+        <EmptyState className="mt-4">Pick a project to view and manage its members.</EmptyState>
       )}
     </AdminPageShell>
   );

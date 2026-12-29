@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { ContentBlock } from '../lib/parse-transcript';
 import { summarizeToolCall } from '../lib/tool-summary';
 import { Button } from '@/shared/ui/button';
@@ -30,15 +31,16 @@ export function ToolCall({
     typeof toolUse.input.new_string === 'string';
 
   return (
-    <div className="border-border my-1 rounded border">
+    <div className="border-border bg-background my-1.5 overflow-hidden rounded-md border">
       <Button
         type="button"
         variant="ghost"
         onClick={() => setOpen((v) => !v)}
-        className="h-auto w-full justify-start gap-2 rounded-none px-2 py-1 text-sm font-normal"
+        aria-expanded={open}
+        className="h-auto w-full justify-start gap-2 rounded-none px-2 py-1.5 text-left text-sm font-normal whitespace-normal"
       >
-        <span aria-hidden="true">{open ? '▾' : '▸'}</span>
-        <span className="font-mono">{summary}</span>
+        {open ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" />}
+        <span className="min-w-0 font-mono wrap-anywhere">{summary}</span>
         {result?.isError && (
           <span className="bg-destructive/10 text-destructive dark:bg-destructive/20 rounded px-1.5 text-xs">
             error

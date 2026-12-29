@@ -33,7 +33,7 @@ export function AddMemberForm({ projectId }: { projectId: string }) {
   return (
     <form
       onSubmit={handleSubmit(onValid)}
-      className="border-border mt-4 flex flex-wrap items-end gap-3 rounded border p-3"
+      className="border-border bg-card mt-4 flex flex-wrap items-end gap-3 rounded-lg border p-4"
     >
       <input type="hidden" {...register('projectId')} />
       <div className="flex flex-col gap-1">

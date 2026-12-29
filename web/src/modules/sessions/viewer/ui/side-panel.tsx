@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Check, Copy } from 'lucide-react';
 import { formatBytes } from '@/shared/lib/format/bytes';
 import { formatRelativeTime } from '@/shared/lib/format/date';
 import { useLiveNow } from '@/shared/hooks/use-live-now';
@@ -56,7 +57,7 @@ export function SidePanel({
   }
 
   return (
-    <aside className="border-border flex w-72 flex-shrink-0 flex-col gap-4 border-l pl-4">
+    <aside className="border-border flex w-full shrink-0 flex-col gap-4 border-t pt-4 lg:w-72 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-4">
       <div>
         {canRename ? (
           <RenameControl sessionId={session.id} title={session.title} />
@@ -69,7 +70,7 @@ export function SidePanel({
           <>
             <p className="text-muted-foreground mt-1 text-sm">{session.summary}</p>
             {session.summarizedAt && (
-              <p className="text-muted-foreground/70 mt-0.5 text-xs">
+              <p className="text-muted-foreground mt-1 text-xs">
                 AI-generated · {formatRelativeTime(session.summarizedAt, now)}
               </p>
             )}
@@ -77,7 +78,7 @@ export function SidePanel({
         )}
       </div>
 
-      <dl className="flex flex-col gap-3">
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-1">
         <Row label="Developer">{session.ownerLogin ?? '—'}</Row>
         <Row label="Branch">{session.branch ?? '—'}</Row>
         <Row label="Status">{session.status}</Row>
@@ -95,7 +96,7 @@ export function SidePanel({
           <p className="text-muted-foreground text-xs">Files touched</p>
           <ul className="mt-1 flex flex-col gap-0.5">
             {session.filesTouched.map((f) => (
-              <li key={f} className="text-foreground truncate font-mono text-xs">
+              <li key={f} title={f} className="text-foreground truncate font-mono text-xs">
                 {f}
               </li>
             ))}
@@ -111,9 +112,10 @@ export function SidePanel({
           type="button"
           variant="outline"
           onClick={copyPullCommand}
-          className="h-auto w-full justify-start truncate px-2 py-1 font-mono text-xs"
+          className="h-auto w-full justify-start gap-2 px-2 py-1.5 font-mono text-xs"
         >
-          {copied ? 'Copied!' : pullCommand}
+          {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+          <span className="truncate">{copied ? 'Copied!' : pullCommand}</span>
         </Button>
       </div>
     </aside>

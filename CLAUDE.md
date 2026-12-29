@@ -152,6 +152,7 @@ Web app (`web/`):
 - @.claude/rules/tables.md — the sessions/projects list table
 - @.claude/rules/forms.md — rename, consent/policy acknowledgment forms
 - @.claude/rules/loading.md — Suspense, `loading.tsx`, skeletons
+- @.claude/rules/ui.md — visual consistency, small screens, accessibility
 - @.claude/rules/notifications.md — Slack notify queue, fallback email/SMS
 
 Conventions & ops:

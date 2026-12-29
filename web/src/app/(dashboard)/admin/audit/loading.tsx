@@ -1,3 +1,5 @@
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table';
+import { TableCard } from '@/shared/ui/table-card';
 import { AdminPageShell } from '@/modules/admin/ui/admin-page-shell';
 import { Skeleton } from '@/shared/ui/skeleton';
 
@@ -10,7 +12,7 @@ const HEADERS = ['When', 'Action', 'Actor', 'Project', 'Reason'];
 export default function Loading() {
   return (
     <AdminPageShell>
-      <div className="border-border mb-4 flex flex-wrap items-end gap-3 border-b pb-4">
+      <div className="border-border bg-card mb-4 flex flex-wrap items-end gap-3 rounded-lg border p-4">
         <div className="flex flex-col gap-1">
           <Skeleton className="h-3 w-16" />
           <Skeleton className="h-9 w-40" />
@@ -33,28 +35,28 @@ export default function Loading() {
         </div>
         <Skeleton className="h-9 w-28" />
       </div>
-      <table className="mt-4 w-full text-left text-sm">
-        <thead>
-          <tr className="border-border border-b text-xs font-medium">
-            {HEADERS.map((h) => (
-              <th key={h} className="py-2">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {Array.from({ length: 8 }).map((_, i) => (
-            <tr key={i} className="border-border border-b">
+      <TableCard className="mt-4">
+        <Table>
+          <TableHeader>
+            <TableRow>
               {HEADERS.map((h) => (
-                <td key={h} className="py-2">
-                  <Skeleton className="h-4 w-20" />
-                </td>
+                <TableHead key={h}>{h}</TableHead>
               ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {Array.from({ length: 8 }).map((_, i) => (
+              <TableRow key={i}>
+                {HEADERS.map((h) => (
+                  <TableCell key={h}>
+                    <Skeleton className="h-4 w-20" />
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableCard>
     </AdminPageShell>
   );
 }

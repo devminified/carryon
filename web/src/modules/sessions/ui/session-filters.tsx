@@ -2,6 +2,8 @@
 
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useRef } from 'react';
+import { Input } from '@/shared/ui/input';
+import { NativeSelect } from '@/shared/ui/native-select';
 import { SESSION_OUTCOMES, SESSION_STATUSES } from '../types';
 
 export function SessionFilters({
@@ -59,18 +61,19 @@ export function SessionFilters({
   }
 
   return (
-    <div className="border-border flex flex-wrap items-center gap-2 border-b pb-4">
-      <input
+    <div className="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap">
+      <Input
         ref={qInputRef}
         type="search"
+        aria-label="Search sessions"
         placeholder="Search sessions, e.g. “where did we fix duplicate webhooks”…"
         defaultValue={searchParams.get('q') ?? ''}
         onKeyDown={(e) => e.key === 'Enter' && commitSearch()}
         onBlur={commitSearch}
-        className="border-border bg-background min-w-48 rounded-md border px-2 py-1 text-sm"
+        className="col-span-2 sm:w-80"
       />
 
-      <input
+      <Input
         ref={fileInputRef}
         type="search"
         aria-label="Filter by file touched"
@@ -78,14 +81,13 @@ export function SessionFilters({
         defaultValue={searchParams.get('file') ?? ''}
         onKeyDown={(e) => e.key === 'Enter' && commitFile()}
         onBlur={commitFile}
-        className="border-border bg-background min-w-48 rounded-md border px-2 py-1 text-sm"
+        className="col-span-2 sm:w-80"
       />
 
-      <select
+      <NativeSelect
         aria-label="Filter by developer"
         value={searchParams.get('dev') ?? ''}
         onChange={(e) => setParam('dev', e.target.value)}
-        className="border-border bg-background rounded-md border px-2 py-1 text-sm"
       >
         <option value="">All developers</option>
         {developers.map((d) => (
@@ -93,13 +95,12 @@ export function SessionFilters({
             {d}
           </option>
         ))}
-      </select>
+      </NativeSelect>
 
-      <select
+      <NativeSelect
         aria-label="Filter by status"
         value={searchParams.get('status') ?? ''}
         onChange={(e) => setParam('status', e.target.value)}
-        className="border-border bg-background rounded-md border px-2 py-1 text-sm"
       >
         <option value="">All statuses</option>
         {SESSION_STATUSES.map((s) => (
@@ -107,13 +108,12 @@ export function SessionFilters({
             {s}
           </option>
         ))}
-      </select>
+      </NativeSelect>
 
-      <select
+      <NativeSelect
         aria-label="Filter by outcome"
         value={searchParams.get('outcome') ?? ''}
         onChange={(e) => setParam('outcome', e.target.value)}
-        className="border-border bg-background rounded-md border px-2 py-1 text-sm"
       >
         <option value="">All outcomes</option>
         {SESSION_OUTCOMES.map((o) => (
@@ -121,13 +121,12 @@ export function SessionFilters({
             {o}
           </option>
         ))}
-      </select>
+      </NativeSelect>
 
-      <select
+      <NativeSelect
         aria-label="Filter by branch"
         value={searchParams.get('branch') ?? ''}
         onChange={(e) => setParam('branch', e.target.value)}
-        className="border-border bg-background rounded-md border px-2 py-1 text-sm"
       >
         <option value="">All branches</option>
         {branches.map((b) => (
@@ -135,22 +134,28 @@ export function SessionFilters({
             {b}
           </option>
         ))}
-      </select>
+      </NativeSelect>
 
-      <input
-        aria-label="From date"
-        type="date"
-        value={searchParams.get('from')?.slice(0, 10) ?? ''}
-        onChange={(e) => setParam('from', e.target.value ? `${e.target.value}T00:00:00Z` : '')}
-        className="border-border bg-background rounded-md border px-2 py-1 text-sm"
-      />
-      <input
-        aria-label="To date"
-        type="date"
-        value={searchParams.get('to')?.slice(0, 10) ?? ''}
-        onChange={(e) => setParam('to', e.target.value ? `${e.target.value}T23:59:59Z` : '')}
-        className="border-border bg-background rounded-md border px-2 py-1 text-sm"
-      />
+      <label className="text-muted-foreground flex items-center gap-1.5 text-xs">
+        From
+        <Input
+          aria-label="From date"
+          type="date"
+          value={searchParams.get('from')?.slice(0, 10) ?? ''}
+          onChange={(e) => setParam('from', e.target.value ? `${e.target.value}T00:00:00Z` : '')}
+          className="w-full sm:w-36"
+        />
+      </label>
+      <label className="text-muted-foreground flex items-center gap-1.5 text-xs">
+        To
+        <Input
+          aria-label="To date"
+          type="date"
+          value={searchParams.get('to')?.slice(0, 10) ?? ''}
+          onChange={(e) => setParam('to', e.target.value ? `${e.target.value}T23:59:59Z` : '')}
+          className="w-full sm:w-36"
+        />
+      </label>
     </div>
   );
 }

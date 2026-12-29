@@ -37,7 +37,7 @@ export function RegisterProjectForm() {
   return (
     <form
       onSubmit={handleSubmit(onValid)}
-      className="border-border mb-6 flex flex-wrap items-end gap-3 rounded border p-4"
+      className="border-border bg-card mb-6 flex flex-wrap items-end gap-3 rounded-lg border p-4"
     >
       <div className="flex flex-col gap-1">
         <Label htmlFor="name">Name</Label>

@@ -19,6 +19,8 @@ import type {
 } from '@/modules/sessions/types';
 import { SESSION_OUTCOMES, SESSION_STATUSES } from '@/modules/sessions/types';
 import { getCurrentRole } from '@/shared/lib/auth';
+import { Button } from '@/shared/ui/button';
+import { PageHeader } from '@/shared/ui/page-header';
 
 function decodeCursor(raw: string | undefined): SessionListCursor | undefined {
   if (!raw) return undefined;
@@ -99,7 +101,7 @@ export default async function ProjectPage({
 
   return (
     <div className="flex flex-col gap-4">
-      <ProjectSwitcher projects={projects} />
+      <PageHeader title="Sessions" actions={<ProjectSwitcher projects={projects} />} />
       <SessionFilters developers={developers} branches={branches} />
       <SessionTable
         projectId={projectId}
@@ -110,12 +112,9 @@ export default async function ProjectPage({
         now={now}
       />
       {nextCursor && (
-        <Link
-          href={`/p/${projectId}?${nextParams.toString()}`}
-          className="text-muted-foreground self-start text-sm underline"
-        >
-          Load more
-        </Link>
+        <Button asChild variant="outline" className="self-center">
+          <Link href={`/p/${projectId}?${nextParams.toString()}`}>Load more</Link>
+        </Button>
       )}
     </div>
   );

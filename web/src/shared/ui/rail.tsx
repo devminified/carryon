@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { FolderGit2, ShieldCheck } from 'lucide-react';
-import { Button } from './button';
 import { LogoMark } from './logo';
+import { RailLink } from './rail-link';
 
 // CO-703: the app's one persistent piece of global chrome, replacing
 // the old single top bar. Deliberately lives in shared/ui/, not a new
@@ -22,32 +22,28 @@ export function Rail({
   return (
     <nav
       aria-label="Primary"
-      className="border-border flex w-14 shrink-0 flex-col items-center gap-1 border-r py-3.5"
+      className="border-border bg-background flex w-full shrink-0 items-center gap-1 border-b px-3 py-2 md:sticky md:top-0 md:h-screen md:w-14 md:flex-col md:border-r md:border-b-0 md:px-0 md:py-3.5"
     >
       <Link
         href="/"
         aria-label="Carryon"
-        className="bg-primary text-primary-foreground mb-4 flex size-8 items-center justify-center rounded-lg"
+        className="bg-primary text-primary-foreground mr-3 flex size-8 items-center justify-center rounded-lg md:mr-0 md:mb-4"
       >
         <LogoMark className="size-[18px]" />
       </Link>
 
-      <Button asChild variant="ghost" size="icon" title="Sessions">
-        <Link href="/" aria-label="Sessions">
-          <FolderGit2 className="size-[18px]" />
-        </Link>
-      </Button>
+      <RailLink href="/" label="Sessions" section={['/p/', '/sessions/']}>
+        <FolderGit2 className="size-[18px]" />
+      </RailLink>
 
       {/* CO-410: hidden for everyone but a global admin — a UI
           convenience only, same caveat as the old top bar's "Admin"
           link carried; requireGlobalAdmin() in every /admin page is
           the real enforcement. */}
       {isAdmin && (
-        <Button asChild variant="ghost" size="icon" title="Admin">
-          <Link href="/admin/projects" aria-label="Admin">
-            <ShieldCheck className="size-[18px]" />
-          </Link>
-        </Button>
+        <RailLink href="/admin/projects" label="Admin" section={['/admin']}>
+          <ShieldCheck className="size-[18px]" />
+        </RailLink>
       )}
 
       <div className="flex-1" />

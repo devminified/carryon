@@ -1,3 +1,4 @@
+import { PageHeader } from '@/shared/ui/page-header';
 import { AdminNav } from './admin-nav';
 
 // A plain component, deliberately NOT a layout.tsx — an earlier
@@ -17,7 +18,7 @@ import { AdminNav } from './admin-nav';
 export function AdminPageShell({ children }: { children: React.ReactNode }) {
   return (
     <div>
-      <h1 className="mb-4 text-xl font-semibold">Admin</h1>
+      <PageHeader title="Admin" />
       <AdminNav />
       {children}
     </div>
