@@ -26,7 +26,7 @@ export function Rail({ isAdmin, bottomSlot }: { isAdmin: boolean; bottomSlot: Re
       data-expanded={expanded}
       className="group/rail border-border bg-background flex w-full shrink-0 items-center gap-1 border-b px-3 py-2 md:sticky md:top-12 md:h-[calc(100vh-3rem)] md:w-14 md:flex-col md:border-r md:border-b-0 md:px-0 md:py-3.5 md:data-[expanded=true]:w-52 md:data-[expanded=true]:items-stretch md:data-[expanded=true]:px-2"
     >
-      <RailLink href="/" label="Sessions" section={['/p/', '/sessions/']}>
+      <RailLink href="/" label="Projects" section={['/p/', '/sessions/']}>
         <FolderGit2 className="size-[18px]" />
       </RailLink>
 
