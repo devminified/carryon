@@ -83,6 +83,8 @@ Requires Go 1.23+.
    carryon admin project add acme-api git@github.com:devminified/acme-api.git
    ```
 
+   SSH host aliases from `~/.ssh/config` (such as `git@github.com-work:…`) are resolved to the real host, so everyone's clone matches however they set up their keys. The web admin form can't read your SSH config, so type the real host there.
+
    A new backend has no platform admin yet. Add the first one, after they have run `carryon login`, with SQL as the database owner (the Supabase SQL editor, or `psql`):
 
    ```sql

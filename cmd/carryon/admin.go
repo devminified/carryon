@@ -45,7 +45,7 @@ func newAdminProjectAddCmd() *cobra.Command {
 func runAdminProjectAdd(cmd *cobra.Command, args []string) error {
 	name, rawRemote := args[0], args[1]
 
-	canonical, err := project.NormalizeRemote(rawRemote)
+	canonical, err := project.CanonicalRemote(cmd.Context(), rawRemote)
 	if err != nil {
 		return fmt.Errorf("invalid remote %q: %w", rawRemote, err)
 	}
