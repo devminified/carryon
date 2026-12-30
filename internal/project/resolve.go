@@ -100,8 +100,8 @@ func RemoteURL(ctx context.Context, cwd string) (string, error) {
 }
 
 // ResolveRemote finds the canonical git remote for the repository
-// containing cwd (CO-108): RemoteURL's raw form, normalized with
-// NormalizeRemote so it matches however a registered project's remote
+// containing cwd (CO-108): RemoteURL's raw form, made canonical with
+// CanonicalRemote so it matches however a registered project's remote
 // is stored server-side.
 //
 // Returns ErrNoRepo if cwd isn't inside a git repository, or ErrNoRemote
@@ -111,7 +111,7 @@ func ResolveRemote(ctx context.Context, cwd string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return NormalizeRemote(raw)
+	return CanonicalRemote(ctx, raw)
 }
 
 // CurrentBranch returns the current branch name for the repository
