@@ -87,6 +87,14 @@ working stack in under two hours. If any step above takes longer than
 expected, that's the thing to fix in this document, not a one-off you
 work around.
 
+## Add the first platform admin
+
+Only platform admins can register projects, and a new install has none. After that person has signed in once, run this against your database:
+
+```bash
+docker compose exec db psql -U postgres -c "insert into platform_admins (user_id) select id from auth.users where email = 'you@example.com';"
+```
+
 ## What's running
 
 | Service | Image | Role |

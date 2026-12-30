@@ -35,7 +35,13 @@ import { Label } from '@/shared/ui/label';
 type FormInput = z.input<typeof updateProjectSettingsSchema>;
 type FormOutput = z.output<typeof updateProjectSettingsSchema>;
 
-export function ProjectSettingsForm({ project }: { project: ProjectWithSettings }) {
+export function ProjectSettingsForm({
+  project,
+  canEditBucket,
+}: {
+  project: ProjectWithSettings;
+  canEditBucket: boolean;
+}) {
   const [state, action, isPending] = useActionState(updateProjectSettingsAction, null);
   useActionToast(state, 'Settings saved.');
   // Every project's settings form is mounted at once (inside its own
@@ -96,12 +102,14 @@ export function ProjectSettingsForm({ project }: { project: ProjectWithSettings 
           Storage and retention
         </p>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
-          <div className="flex flex-col gap-1">
-            <Label htmlFor={fieldId('bucket')} className="text-xs font-medium">
-              Dedicated bucket
-            </Label>
-            <Input id={fieldId('bucket')} placeholder="shared default" {...register('bucket')} />
-          </div>
+          {canEditBucket && (
+            <div className="flex flex-col gap-1">
+              <Label htmlFor={fieldId('bucket')} className="text-xs font-medium">
+                Dedicated bucket
+              </Label>
+              <Input id={fieldId('bucket')} placeholder="shared default" {...register('bucket')} />
+            </div>
+          )}
 
           <div className="flex flex-col gap-1">
             <Label htmlFor={fieldId('retentionDaysAfterClose')} className="text-xs font-medium">

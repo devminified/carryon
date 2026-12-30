@@ -50,6 +50,10 @@ func TestRunEndToEndAgainstLocalSupabase(t *testing.T) {
 		t.Skipf("local Supabase Edge Functions not served (run `supabase functions serve` too): %v", err)
 	}
 
+	if _, err := exec.LookPath("psql"); err != nil {
+		t.Skipf("psql not installed: %v", err)
+	}
+
 	ctx := context.Background()
 	httpClient := &http.Client{Timeout: 10 * time.Second}
 
@@ -77,7 +81,11 @@ func TestRunEndToEndAgainstLocalSupabase(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NormalizeRemote: %v", err)
 	}
+	// Only platform admins may register; ali holds that role just for this.
+	aliID := "(select id from auth.users where email = '" + ltAliEmail + "')"
+	ltPsql(t, "insert into platform_admins (user_id) "+aliID+" on conflict do nothing;")
 	proj, err := client.RegisterProject(ctx, aliToken, "loadtest-smoke", remote)
+	ltPsql(t, "delete from platform_admins where user_id = "+aliID+";")
 	if err != nil {
 		t.Fatalf("RegisterProject: %v", err)
 	}

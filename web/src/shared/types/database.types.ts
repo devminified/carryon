@@ -347,6 +347,21 @@ export type Database = {
         }
         Relationships: []
       }
+      platform_admins: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       project_members: {
         Row: {
           project_id: string
@@ -766,7 +781,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_any_project_admin: { Args: never; Returns: boolean }
+      is_platform_admin: { Args: never; Returns: boolean }
       lag_p50_seconds: { Args: never; Returns: number }
       lag_p95_seconds: { Args: never; Returns: number }
       project_storage_totals: {

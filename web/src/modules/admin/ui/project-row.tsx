@@ -27,10 +27,12 @@ export function ProjectRow({
   project,
   stats,
   now,
+  canEditBucket,
 }: {
   project: ProjectWithSettings;
   stats: AdminProjectStats;
   now: Date;
+  canEditBucket: boolean;
 }) {
   return (
     <li className="border-border bg-card rounded-lg border">
@@ -73,7 +75,7 @@ export function ProjectRow({
           />
         </summary>
         <div className="border-border border-t px-4 pb-4">
-          <ProjectSettingsForm project={project} />
+          <ProjectSettingsForm project={project} canEditBucket={canEditBucket} />
         </div>
       </details>
     </li>

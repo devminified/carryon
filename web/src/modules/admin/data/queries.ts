@@ -11,10 +11,9 @@ import type {
   RedactionConfigRow,
 } from '../types';
 
-// Every query here runs on the service-role client — requireGlobalAdmin()
-// has already confirmed the caller is an admin of at least one project
-// before any of these are ever called (every admin page's own
-// `await requireGlobalAdmin()` at the top), so this is architecture.md's
+// Every query here runs on the service-role client. Each admin page has
+// already called requireConsoleAccess() or requirePlatformAdmin() at the
+// top, and passes its projectIds scope to the project reads, so this is architecture.md's
 // case (b) ("admin operations that can't be expressed via RLS"), not a
 // bypass of a check that should have run. See the CO-410 migration's
 // own comment for why per-project RLS can't express "manage the whole
@@ -43,12 +42,13 @@ async function resolveLogins(
   return new Map(entries);
 }
 
-export async function listAllProjects(): Promise<ProjectWithSettings[]> {
+// projectIds limits the result to those projects; null means all of
+// them (ConsoleAccess's own convention).
+export async function listAllProjects(projectIds: string[] | null): Promise<ProjectWithSettings[]> {
   const admin = createAdminClient();
-  const { data: projects, error } = await admin
-    .from('projects')
-    .select('*')
-    .order('name', { ascending: true });
+  let query = admin.from('projects').select('*').order('name', { ascending: true });
+  if (projectIds) query = query.in('id', projectIds);
+  const { data: projects, error } = await query;
   if (error) throw error;
 
   const { data: settingsRows, error: settingsErr } = await admin
@@ -117,12 +117,13 @@ export async function getAdminProjectStats(
   return new Map(entries);
 }
 
-export async function listProjectsForPicker(): Promise<Pick<ProjectRow, 'id' | 'name'>[]> {
+export async function listProjectsForPicker(
+  projectIds: string[] | null,
+): Promise<Pick<ProjectRow, 'id' | 'name'>[]> {
   const admin = createAdminClient();
-  const { data, error } = await admin
-    .from('projects')
-    .select('id, name')
-    .order('name', { ascending: true });
+  let query = admin.from('projects').select('id, name').order('name', { ascending: true });
+  if (projectIds) query = query.in('id', projectIds);
+  const { data, error } = await query;
   if (error) throw error;
   return data;
 }

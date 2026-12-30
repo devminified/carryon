@@ -13,6 +13,8 @@ import { NextResponse, type NextRequest } from 'next/server';
 // `healthcheck:` can't follow a login redirect, so it has to be public
 // here too, not just in the route handler itself.
 const PUBLIC_PATHS = ['/login', '/auth/callback', '/api/health'];
+// /admin itself, /admin/projects and /admin/members (with anything under them).
+const PROJECT_ADMIN_PATHS = /^\/admin(\/(projects|members)(\/.*)?)?\/?$/;
 
 export async function proxy(request: NextRequest) {
   // CO-507: a fresh nonce every request, carried on the REQUEST's own
@@ -105,18 +107,25 @@ export async function proxy(request: NextRequest) {
 
   // CO-410: same reasoning as the two checks above, same reason a
   // page-level notFound() alone isn't enough — every /admin page (and
-  // the audit CSV export route) re-checks requireGlobalAdmin() itself
-  // too (defence in depth, auth.md), but only this middleware check
-  // can actually make the HTTP status a real 404 rather than a 200
-  // with 404-looking content.
-  if (data.user && request.nextUrl.pathname.startsWith('/admin')) {
-    const { data: adminRows } = await supabase
-      .from('project_members')
-      .select('project_id')
-      .eq('user_id', data.user.id)
-      .eq('role', 'admin')
-      .limit(1);
-    if (!adminRows || adminRows.length === 0) return notFoundResponse(cspHeaderValue);
+  // the audit CSV export route) re-checks access itself too (defence in
+  // depth, auth.md), but only this check can make the HTTP status a
+  // real 404. Projects and members are open to project admins; every
+  // other admin path is fleet-wide and platform-admin only.
+  const path = request.nextUrl.pathname;
+  const adminPage = path === '/admin' || path.startsWith('/admin/');
+  if (data.user && (adminPage || path.startsWith('/api/admin'))) {
+    const { data: isPlatform } = await supabase.rpc('is_platform_admin');
+    let allowed = isPlatform === true;
+    if (!allowed && PROJECT_ADMIN_PATHS.test(path)) {
+      const { data: adminRows } = await supabase
+        .from('project_members')
+        .select('project_id')
+        .eq('user_id', data.user.id)
+        .eq('role', 'admin')
+        .limit(1);
+      allowed = (adminRows?.length ?? 0) > 0;
+    }
+    if (!allowed) return notFoundResponse(cspHeaderValue);
   }
 
   return withSecurityHeaders(response, cspHeaderValue);

@@ -53,6 +53,7 @@ export async function requireUser(): Promise<CurrentUser> {
 export async function getCurrentRole(projectId: string): Promise<Role | null> {
   const user = await getCurrentUser();
   if (!user) return null;
+  if (await isPlatformAdmin()) return 'admin';
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('project_members')
@@ -64,39 +65,59 @@ export async function getCurrentRole(projectId: string): Promise<Role | null> {
   return data.role;
 }
 
-// CO-410: whether the current user is an admin of AT LEAST ONE project
-// — the gate for the whole /admin section (Doc §"Admin pages"). This is
-// a different question from requireRole's "admin of *this* project":
-// the admin console manages every project in the fleet, not just ones
-// the signed-in admin happens to be a direct member of (see the CO-410
-// migration's own comment on is_any_project_admin() for why). Reads via
-// the caller's own RLS-scoped client — a user's own project_members
-// rows are always readable to themselves (database-rls.md's role
-// matrix), so no service-role client is needed just to answer this.
-export async function isGlobalAdmin(): Promise<boolean> {
+// Whether the current user is on the platform_admins list: admin of
+// every project, and the only one who sees fleet-wide pages. Asked
+// through the caller's own client, so the database answers it.
+export async function isPlatformAdmin(): Promise<boolean> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('is_platform_admin');
+  return !error && data === true;
+}
+
+// What the current user may manage in /admin. A null projectIds means
+// every project (platform admin); otherwise only the projects they are
+// an admin of. Null overall means the console isn't theirs at all.
+export type ConsoleAccess = {
+  user: CurrentUser;
+  isPlatform: boolean;
+  projectIds: string[] | null;
+};
+
+export async function getConsoleAccess(): Promise<ConsoleAccess | null> {
   const user = await getCurrentUser();
-  if (!user) return false;
+  if (!user) return null;
+  if (await isPlatformAdmin()) return { user, isPlatform: true, projectIds: null };
+
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('project_members')
     .select('project_id')
     .eq('user_id', user.id)
-    .eq('role', 'admin')
-    .limit(1);
-  if (error) return false;
-  return (data?.length ?? 0) > 0;
+    .eq('role', 'admin');
+  if (error || !data || data.length === 0) return null;
+  return { user, isPlatform: false, projectIds: data.map((r) => r.project_id) };
 }
 
-// Application-layer convenience only, same caveat as requireRole below
-// — the real enforcement for every /admin page's actual read/write is
-// is_any_project_admin() re-checked server-side before any service-role
-// call, not this redirect. notFound() (not a redirect to "/") per this
-// ticket's own "non-admins get a 404 on every admin route" testing
-// point — a 404 reveals nothing about whether /admin even exists for a
-// user who shouldn't be probing it.
-export async function requireGlobalAdmin(): Promise<CurrentUser> {
+export function canManageProject(access: ConsoleAccess, projectId: string): boolean {
+  return access.projectIds === null || access.projectIds.includes(projectId);
+}
+
+// The two gates below are the authorization check in front of the
+// admin pages' service-role reads and writes, so every page and Server
+// Action calls one of them. notFound() rather than a redirect: a 404
+// reveals nothing about whether the page exists.
+export async function requireConsoleAccess(): Promise<ConsoleAccess> {
+  await requireUser();
+  const access = await getConsoleAccess();
+  if (!access) {
+    notFound();
+  }
+  return access;
+}
+
+export async function requirePlatformAdmin(): Promise<CurrentUser> {
   const user = await requireUser();
-  if (!(await isGlobalAdmin())) {
+  if (!(await isPlatformAdmin())) {
     notFound();
   }
   return user;
@@ -110,6 +131,7 @@ export async function requireRole(
   minRole: Role,
 ): Promise<{ userId: string; role: Role }> {
   const user = await requireUser();
+  if (await isPlatformAdmin()) return { userId: user.id, role: 'admin' };
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('project_members')

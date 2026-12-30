@@ -1,9 +1,8 @@
 -- CO-410: agent_heartbeats RLS — the agent can only ever write its
--- own row; only a user who is admin on at least one project (not
--- necessarily this one — is_any_project_admin() is deliberately not
--- has_role(), see the migration's own comment) can read the fleet.
+-- own row; only a platform admin can read the fleet. Being admin of a
+-- project is not enough.
 begin;
-select plan(8);
+select plan(10);
 
 insert into auth.users (id, email) values
   ('a7777777-7777-4777-8777-777777777701', 'admin-of-a@test.local'),
@@ -17,17 +16,29 @@ insert into project_members (project_id, user_id, role) values
   ('a7777777-7777-4777-8777-77777777770a', 'a7777777-7777-4777-8777-777777777701', 'admin'),
   ('a7777777-7777-4777-8777-77777777770a', 'a7777777-7777-4777-8777-777777777702', 'viewer');
 
+insert into auth.users (id, email) values
+  ('a7777777-7777-4777-8777-777777777704', 'platform-admin@test.local');
+insert into platform_admins (user_id) values
+  ('a7777777-7777-4777-8777-777777777704');
+
 insert into agent_heartbeats (user_id, machine_id, hostname, version, blocked_sessions) values
   ('a7777777-7777-4777-8777-777777777703', 'machine-1', 'alis-laptop', '1.2.3', 0);
 
--- An admin of project-a (not agent-user's own project at all — this
--- is the whole point of is_any_project_admin() over has_role()) can
--- read the fleet-wide heartbeat list.
+-- A project admin cannot read the fleet-wide list.
 set local role authenticated;
 set local request.jwt.claim.sub = 'a7777777-7777-4777-8777-777777777701';
 select results_eq(
   $$select count(*) from agent_heartbeats$$,
-  $$values (1::bigint)$$, 'an admin of any project can read the fleet-wide heartbeat list'
+  $$values (0::bigint)$$, 'a project admin cannot read the heartbeat list'
+);
+
+-- A platform admin (a member of no project) can.
+reset role;
+set local role authenticated;
+set local request.jwt.claim.sub = 'a7777777-7777-4777-8777-777777777704';
+select results_eq(
+  $$select count(*) from agent_heartbeats$$,
+  $$values (1::bigint)$$, 'a platform admin can read the fleet-wide heartbeat list'
 );
 
 -- A mere viewer (not an admin anywhere) cannot.
@@ -40,13 +51,22 @@ select results_eq(
 );
 
 -- The agent itself (not an admin anywhere, and not even a project
--- member at all) cannot read the list either — insert/update only.
+-- member) reads back its own row and nobody else's.
 reset role;
 set local role authenticated;
 set local request.jwt.claim.sub = 'a7777777-7777-4777-8777-777777777703';
 select results_eq(
-  $$select count(*) from agent_heartbeats$$,
-  $$values (0::bigint)$$, 'the reporting agent itself cannot read the heartbeat list back'
+  $$select user_id from agent_heartbeats$$,
+  $$values ('a7777777-7777-4777-8777-777777777703'::uuid)$$,
+  'the reporting agent reads only its own rows'
+);
+
+-- The heartbeat function's own write is an upsert, which Postgres
+-- refuses unless the caller can also select the row.
+select lives_ok(
+  $$insert into agent_heartbeats (user_id, machine_id, hostname, version) values ('a7777777-7777-4777-8777-777777777703', 'machine-1', 'alis-laptop', '1.2.4')
+    on conflict (user_id, machine_id) do update set version = excluded.version$$,
+  'a user who is not an admin can upsert their own heartbeat'
 );
 
 -- It can insert a second machine's row for itself.
@@ -76,9 +96,7 @@ select lives_ok(
   'the delete runs without erroring'
 );
 
--- Verified as the database owner (there's no self-read policy for
--- agent_heartbeats at all — only an admin can read it back, and
--- agent-user isn't one) that the row actually survived.
+-- Verified as the database owner that the row actually survived.
 reset role;
 select results_eq(
   $$select count(*) from agent_heartbeats where user_id = 'a7777777-7777-4777-8777-777777777703' and machine_id = 'machine-1'$$,

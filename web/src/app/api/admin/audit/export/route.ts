@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { requireGlobalAdmin } from '@/shared/lib/auth';
+import { requirePlatformAdmin } from '@/shared/lib/auth';
 import { listAuditLog } from '@/modules/admin/data/queries';
 import { auditLogToCsv } from '@/modules/admin/lib/csv';
 
@@ -10,7 +10,7 @@ import { auditLogToCsv } from '@/modules/admin/lib/csv';
 // own "CSV export matches the filtered view" testing point), with no
 // second filter implementation to keep in sync.
 export async function GET(request: Request) {
-  await requireGlobalAdmin();
+  await requirePlatformAdmin();
 
   const { searchParams } = new URL(request.url);
   const rows = await listAuditLog({

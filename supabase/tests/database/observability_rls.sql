@@ -7,7 +7,7 @@
 -- — see the migration's own comment), and computing the right real
 -- answer when called as service_role.
 begin;
-select plan(15);
+select plan(16);
 
 insert into auth.users (id, email) values
   ('f0000000-0000-0000-0000-000000000001', 'global-admin@test.local'),
@@ -20,6 +20,13 @@ insert into project_members (project_id, user_id, role) values
   ('f0000000-0000-0000-0000-00000000000a', 'f0000000-0000-0000-0000-000000000001', 'admin'),
   ('f0000000-0000-0000-0000-00000000000a', 'f0000000-0000-0000-0000-000000000002', 'viewer');
 
+insert into auth.users (id, email) values
+  ('f0000000-0000-0000-0000-000000000003', 'project-admin@test.local');
+insert into project_members (project_id, user_id, role) values
+  ('f0000000-0000-0000-0000-00000000000a', 'f0000000-0000-0000-0000-000000000003', 'admin');
+insert into platform_admins (user_id) values
+  ('f0000000-0000-0000-0000-000000000001');
+
 insert into observability_alert_state (alert_key, is_firing, last_fired_at) values
   ('stale_agent:f0000000-0000-0000-0000-000000000001:m1', true, now());
 insert into storage_snapshots (project_id, snapshotted_at, total_bytes) values
@@ -27,23 +34,33 @@ insert into storage_snapshots (project_id, snapshotted_at, total_bytes) values
 insert into summarize_job_runs (session_id, status, duration_ms) values
   (null, 'summarized', 500);
 
--- An admin of any project can read all three new tables.
+-- A platform admin can read all three new tables.
 set local role authenticated;
 set local request.jwt.claim.sub = 'f0000000-0000-0000-0000-000000000001';
 select results_eq(
   $$select count(*) from observability_alert_state$$,
-  $$values (1::bigint)$$, 'an admin of any project can read the alert-state table'
+  $$values (1::bigint)$$, 'a platform admin can read the alert-state table'
 );
 select results_eq(
   $$select count(*) from storage_snapshots$$,
-  $$values (1::bigint)$$, 'an admin of any project can read storage_snapshots'
+  $$values (1::bigint)$$, 'a platform admin can read storage_snapshots'
 );
 select results_eq(
   $$select count(*) from summarize_job_runs$$,
-  $$values (1::bigint)$$, 'an admin of any project can read summarize_job_runs'
+  $$values (1::bigint)$$, 'a platform admin can read summarize_job_runs'
 );
 
--- A plain viewer (not an admin of anything) sees none of them.
+reset role;
+set local role authenticated;
+set local request.jwt.claim.sub = 'f0000000-0000-0000-0000-000000000003';
+select results_eq(
+  $$select (select count(*) from observability_alert_state)
+         + (select count(*) from storage_snapshots)
+         + (select count(*) from summarize_job_runs)$$,
+  $$values (0::bigint)$$, 'a project admin sees none of the three fleet tables'
+);
+
+-- A plain viewer sees none of them.
 reset role;
 set local role authenticated;
 set local request.jwt.claim.sub = 'f0000000-0000-0000-0000-000000000002';

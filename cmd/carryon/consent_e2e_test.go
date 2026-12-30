@@ -57,7 +57,7 @@ func TestNoConsentMeansNoUploadsAgainstLocalSupabase(t *testing.T) {
 	}
 
 	remote := fmt.Sprintf("github.com/devminified/e2e-consent-%d", time.Now().UnixNano())
-	proj, err := client.RegisterProject(ctx, aliToken, "e2e-consent-test", remote)
+	proj, err := e2eRegisterProject(t, ctx, client, aliToken, "e2e-consent-test", remote)
 	if err != nil {
 		t.Fatalf("RegisterProject() error = %v", err)
 	}

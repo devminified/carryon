@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
-import { requireGlobalAdmin } from '@/shared/lib/auth';
+import { requireConsoleAccess } from '@/shared/lib/auth';
 
 export default async function AdminIndexPage() {
-  await requireGlobalAdmin();
+  await requireConsoleAccess();
   redirect('/admin/projects');
 }

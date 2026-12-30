@@ -77,10 +77,17 @@ Requires Go 1.23+.
 
    On a machine with no browser (SSH, headless), run `carryon login --device`: it prints a URL and a code. Open the URL on any device, sign in, type the code and approve. Only approve a code you started yourself.
 
-3. **Register the repo** you want captured (once per repo, by anyone — the first person to register a repo becomes its admin):
+3. **Register the repo** you want captured (once per repo, by a platform admin, who becomes its first project admin):
 
    ```bash
    carryon admin project add acme-api git@github.com:devminified/acme-api.git
+   ```
+
+   A new backend has no platform admin yet. Add the first one, after they have run `carryon login`, with SQL as the database owner (the Supabase SQL editor, or `psql`):
+
+   ```sql
+   insert into platform_admins (user_id)
+   select id from auth.users where email = 'you@example.com';
    ```
 
 4. **Install the hooks and start the capture agent:**

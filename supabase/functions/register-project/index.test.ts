@@ -1,5 +1,6 @@
 import { assertEquals } from "jsr:@std/assert@1.0.19";
 import { type Deps, handle } from "./index.ts";
+import { fakePlatformAdmins } from "../_shared/test_platform_admins.ts";
 
 // deno-lint-ignore no-explicit-any
 function fakeUser(id = "u1"): any {
@@ -8,6 +9,7 @@ function fakeUser(id = "u1"): any {
 
 function fakeDeps(opts: {
   user?: unknown;
+  platformAdmin?: boolean;
   // deno-lint-ignore no-explicit-any
   insertProject?: { data?: any; error?: any };
   // deno-lint-ignore no-explicit-any
@@ -34,6 +36,11 @@ function fakeDeps(opts: {
                 };
               },
             };
+          }
+          if (table === "platform_admins") {
+            return fakePlatformAdmins(
+              opts.platformAdmin ?? true,
+            );
           }
           if (table === "project_members") {
             return {
@@ -147,4 +154,13 @@ Deno.test("surfaces a failed member insert instead of silently losing it", async
   assertEquals(res.status, 500);
   const body = await res.json();
   assertEquals(body.error, "partial_failure");
+});
+
+Deno.test("refuses a caller who isn't a platform admin, inserting nothing", async () => {
+  // No insertProject stub: reaching the insert would answer 500, not 403.
+  const res = await handle(
+    req({ name: "acme-api", gitRemote: "github.com/devminified/acme-api" }),
+    fakeDeps({ user: fakeUser(), platformAdmin: false }),
+  );
+  assertEquals(res.status, 403);
 });

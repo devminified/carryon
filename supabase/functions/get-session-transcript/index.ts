@@ -15,7 +15,7 @@
 // exact action for this exact ticket).
 import { z } from "npm:zod@4.6.7";
 import { errorResponse, json } from "../_shared/http.ts";
-import { hasMinRole } from "../_shared/membership.ts";
+import { hasMinRole, memberRole } from "../_shared/membership.ts";
 import { resolveBucket } from "../_shared/storage.ts";
 import {
   adminClient as realAdminClient,
@@ -119,20 +119,17 @@ export async function handle(
   // moved to post-CO-302: a true non-member's query here returns zero
   // rows under RLS, not an error.
   const caller = deps.callerClient(req.headers.get("Authorization")!);
-  const { data: memberRow, error: memberErr } = await caller
-    .from("project_members")
-    .select("role")
-    .eq("project_id", session.project_id)
-    .eq("user_id", user.id)
-    .maybeSingle();
-  if (memberErr) {
+  let role: string | null;
+  try {
+    role = await memberRole(caller, session.project_id, user.id);
+  } catch (e) {
     console.error(
       "get-session-transcript: membership lookup failed",
-      memberErr.code,
+      (e as { code?: string }).code,
     );
     return errorResponse(500, "internal_error");
   }
-  if (!hasMinRole(memberRow?.role ?? null, "viewer")) {
+  if (!hasMinRole(role, "viewer")) {
     return errorResponse(403, "forbidden");
   }
 

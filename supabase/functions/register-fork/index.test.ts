@@ -1,5 +1,6 @@
 import { assertEquals } from "jsr:@std/assert@1.0.19";
 import { type Deps, handle } from "./index.ts";
+import { fakePlatformAdmins } from "../_shared/test_platform_admins.ts";
 
 const PARENT_ID = "11111111-1111-4111-8111-111111111111";
 const NEW_ID = "22222222-2222-4222-8222-222222222222";
@@ -55,6 +56,7 @@ function fakeDeps(opts: {
     callerClient: () =>
       ({
         from(table: string) {
+          if (table === "platform_admins") return fakePlatformAdmins();
           if (table === "project_members") {
             return {
               select: () => ({

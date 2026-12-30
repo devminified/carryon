@@ -6,15 +6,32 @@
 
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.119.0";
 
-/** Returns the caller's role on projectId, or null if they're not a
- * member. Throws on an unexpected database error — callers log and
- * respond 500. */
+/** Whether the user is on the platform_admins list. Works with the
+ * service-role client, or the caller's own client for their own ID. */
+export async function isPlatformAdmin(
+  client: SupabaseClient,
+  userId: string,
+): Promise<boolean> {
+  const { data, error } = await client
+    .from("platform_admins")
+    .select("user_id")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) throw error;
+  return data !== null;
+}
+
+/** Returns the caller's role on projectId, or null if they have no
+ * access. A platform admin is "admin" on every project, the same rule
+ * has_role() applies in the database. Throws on an unexpected database
+ * error — callers log and respond 500. */
 export async function memberRole(
-  admin: SupabaseClient,
+  client: SupabaseClient,
   projectId: string,
   userId: string,
 ): Promise<string | null> {
-  const { data, error } = await admin
+  if (await isPlatformAdmin(client, userId)) return "admin";
+  const { data, error } = await client
     .from("project_members")
     .select("role")
     .eq("project_id", projectId)

@@ -30,10 +30,8 @@ export function Rail({ isAdmin, bottomSlot }: { isAdmin: boolean; bottomSlot: Re
         <FolderGit2 className="size-[18px]" />
       </RailLink>
 
-      {/* CO-410: hidden for everyone but a global admin — a UI
-          convenience only, same caveat as the old top bar's "Admin"
-          link carried; requireGlobalAdmin() in every /admin page is
-          the real enforcement. */}
+      {/* CO-410: shown to platform and project admins only — a UI
+          convenience; every /admin page does its own check. */}
       {isAdmin && (
         <RailLink href="/admin/projects" label="Admin" section={['/admin']}>
           <ShieldCheck className="size-[18px]" />
