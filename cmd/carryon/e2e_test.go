@@ -117,6 +117,18 @@ func e2ePsql(t *testing.T, sql string) {
 	}
 }
 
+// e2eRegisterProject registers a project as ali, who becomes its admin.
+// Only platform admins may register, so ali holds that role for this one
+// call and no longer: the rest of each test still exercises ali as an
+// ordinary project admin.
+func e2eRegisterProject(t *testing.T, ctx context.Context, client *api.Client, aliToken, name, remote string) (*api.Project, error) {
+	t.Helper()
+	aliID := "(select id from auth.users where email = '" + e2eAliEmail + "')"
+	e2ePsql(t, "insert into platform_admins (user_id) "+aliID+" on conflict do nothing;")
+	defer e2ePsql(t, "delete from platform_admins where user_id = "+aliID+";")
+	return client.RegisterProject(ctx, aliToken, name, remote)
+}
+
 // e2eQueryRow runs a single-row, pipe-delimited SELECT and scans each
 // column into dest in order.
 func e2eQueryRow(t *testing.T, sql string, dest ...*string) {
@@ -249,7 +261,7 @@ func TestPullEndToEndAgainstLocalSupabase(t *testing.T) {
 	}
 
 	// --- register a fresh project (ali becomes admin automatically) ---
-	proj, err := client.RegisterProject(ctx, aliToken, "e2e-pull-test", canonicalRemote)
+	proj, err := e2eRegisterProject(t, ctx, client, aliToken, "e2e-pull-test", canonicalRemote)
 	if err != nil {
 		t.Fatalf("RegisterProject() error = %v", err)
 	}

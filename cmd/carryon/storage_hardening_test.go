@@ -125,7 +125,7 @@ func TestDedicatedBucketIsolation(t *testing.T) {
 		e2eStorageAdmin(t, http.MethodDelete, "/storage/v1/bucket/"+dedicatedBucket, nil)
 	})
 
-	proj, err := client.RegisterProject(ctx, aliToken, "e2e-dedicated-bucket-test", "github.com/devminified/e2e-dedicated-bucket-test")
+	proj, err := e2eRegisterProject(t, ctx, client, aliToken, "e2e-dedicated-bucket-test", "github.com/devminified/e2e-dedicated-bucket-test")
 	if err != nil {
 		t.Fatalf("RegisterProject() error = %v", err)
 	}
@@ -288,7 +288,7 @@ func TestUploadOverSizeLimitIsRefused(t *testing.T) {
 	client := api.NewClient(e2eAPIURL, e2eAnonKey)
 	e2eAcceptConsent(t, client, aliToken)
 
-	proj, err := client.RegisterProject(ctx, aliToken, "e2e-oversize-upload-test", "github.com/devminified/e2e-oversize-upload-test")
+	proj, err := e2eRegisterProject(t, ctx, client, aliToken, "e2e-oversize-upload-test", "github.com/devminified/e2e-oversize-upload-test")
 	if err != nil {
 		t.Fatalf("RegisterProject() error = %v", err)
 	}

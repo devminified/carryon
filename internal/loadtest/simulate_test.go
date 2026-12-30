@@ -77,7 +77,11 @@ func TestRunEndToEndAgainstLocalSupabase(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NormalizeRemote: %v", err)
 	}
+	// Only platform admins may register; ali holds that role just for this.
+	aliID := "(select id from auth.users where email = '" + ltAliEmail + "')"
+	ltPsql(t, "insert into platform_admins (user_id) "+aliID+" on conflict do nothing;")
 	proj, err := client.RegisterProject(ctx, aliToken, "loadtest-smoke", remote)
+	ltPsql(t, "delete from platform_admins where user_id = "+aliID+";")
 	if err != nil {
 		t.Fatalf("RegisterProject: %v", err)
 	}

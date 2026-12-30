@@ -137,7 +137,7 @@ func TestRedactionNFR07AgainstLocalSupabase(t *testing.T) {
 	// made unique per run via the session ID, is enough.
 	canonicalRemote := fmt.Sprintf("example.com/redteam/secrets-test-%s", origSessionID)
 
-	proj, err := client.RegisterProject(ctx, aliToken, "e2e-redaction-test", canonicalRemote)
+	proj, err := e2eRegisterProject(t, ctx, client, aliToken, "e2e-redaction-test", canonicalRemote)
 	if err != nil {
 		t.Fatalf("RegisterProject() error = %v", err)
 	}

@@ -66,6 +66,9 @@ func provisionLocalProject(ctx context.Context, apiURL, anonKey, dbURL string, c
 		return "", nil, fmt.Errorf("normalizing a throwaway remote: %w", err)
 	}
 	proj, err := client.RegisterProject(ctx, adminToken, "loadtest-dry-run", remote)
+	if revokeErr := psqlExec(dbURL, fmt.Sprintf("delete from platform_admins where user_id = '%s';", adminID)); revokeErr != nil {
+		return "", nil, fmt.Errorf("revoking the temporary platform admin role: %w", revokeErr)
+	}
 	if err != nil {
 		return "", nil, fmt.Errorf("registering a throwaway project: %w", err)
 	}
