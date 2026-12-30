@@ -50,6 +50,10 @@ func TestRunEndToEndAgainstLocalSupabase(t *testing.T) {
 		t.Skipf("local Supabase Edge Functions not served (run `supabase functions serve` too): %v", err)
 	}
 
+	if _, err := exec.LookPath("psql"); err != nil {
+		t.Skipf("psql not installed: %v", err)
+	}
+
 	ctx := context.Background()
 	httpClient := &http.Client{Timeout: 10 * time.Second}
 

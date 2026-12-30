@@ -123,6 +123,11 @@ func e2ePsql(t *testing.T, sql string) {
 // ordinary project admin.
 func e2eRegisterProject(t *testing.T, ctx context.Context, client *api.Client, aliToken, name, remote string) (*api.Project, error) {
 	t.Helper()
+	// These tests set up and inspect the database with psql. Skip before
+	// writing anything on a machine that doesn't have it.
+	if _, err := exec.LookPath("psql"); err != nil {
+		t.Skipf("psql not installed: %v", err)
+	}
 	aliID := "(select id from auth.users where email = '" + e2eAliEmail + "')"
 	e2ePsql(t, "insert into platform_admins (user_id) "+aliID+" on conflict do nothing;")
 	defer e2ePsql(t, "delete from platform_admins where user_id = "+aliID+";")

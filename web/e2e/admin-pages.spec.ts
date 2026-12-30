@@ -93,6 +93,9 @@ async function createUser(email: string, userName: string): Promise<string> {
       email,
       password: NON_ADMIN_PASSWORD,
       email_confirm: true,
+      // The self-hosted stack's older Auth service leaves the database
+      // role empty unless it's given.
+      role: 'authenticated',
       user_metadata: { user_name: userName },
     }),
   });
