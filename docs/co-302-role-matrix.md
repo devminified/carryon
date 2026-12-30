@@ -49,6 +49,8 @@ read and manage their own sessions regardless of their project role
 | `ai_usage` (select) | ❌ | ❌ | ✅ | ❌ | n/a — CO-407, added after this snapshot |
 | `ai_usage` (insert/update/delete) | ❌ | ❌ | ❌ | ❌ | ❌ — append-only (I2), `summarize-session`'s own service role is the only writer |
 
+> **Since `platform_admins` was added:** a platform admin passes every per-project check as `admin`, `register-project` accepts platform admins only, and the fleet-wide tables are readable by platform admins only. See `.claude/rules/auth.md`.
+
 ## Where the service role still legitimately bypasses RLS
 
 Per `architecture.md`'s own rule ("the service role is for two things

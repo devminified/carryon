@@ -1,4 +1,5 @@
-import { requireGlobalAdmin } from '@/shared/lib/auth';
+import { notFound } from 'next/navigation';
+import { canManageProject, requireConsoleAccess } from '@/shared/lib/auth';
 import {
   getAdminProjectStats,
   listAllProjects,
@@ -16,11 +17,11 @@ export default async function AdminMembersPage({
 }: {
   searchParams: Promise<{ project?: string }>;
 }) {
-  await requireGlobalAdmin();
+  const access = await requireConsoleAccess();
   const { project: projectId } = await searchParams;
 
   if (!projectId) {
-    const allProjects = await listAllProjects();
+    const allProjects = await listAllProjects(access.projectIds);
     const stats = await getAdminProjectStats(allProjects.map((p) => p.id));
     return (
       <AdminPageShell>
@@ -29,8 +30,10 @@ export default async function AdminMembersPage({
     );
   }
 
+  if (!canManageProject(access, projectId)) notFound();
+
   const [projects, members] = await Promise.all([
-    listProjectsForPicker(),
+    listProjectsForPicker(access.projectIds),
     listMembersForProject(projectId),
   ]);
 

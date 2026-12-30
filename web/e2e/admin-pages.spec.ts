@@ -1,9 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { signInAsSeedUser } from './auth-helpers';
 
-// ali@devminified.com is admin on supabase/seed.sql's own acme-api
-// project — that alone already makes her a global admin
-// (is_any_project_admin()). sara@devminified.com turns out NOT to be
+// omar@devminified.com is the platform admin in supabase/seed.sql.
+// sara@devminified.com turns out NOT to be
 // a safe "non-admin" fixture — CO-404's own seed-viewer-fixtures.mjs
 // makes her admin of FORK_HIDDEN_PROJECT_ID for an unrelated reason,
 // found the hard way when the first version of this test asserted
@@ -82,7 +81,7 @@ async function accessTokenFor(email: string, password: string): Promise<string> 
 const NON_ADMIN_EMAIL = `co410-non-admin-${UNIQUE}@devminified.com`;
 const NON_ADMIN_PASSWORD = 'password123';
 
-async function createDisposableNonAdminUser(): Promise<void> {
+async function createUser(email: string, userName: string): Promise<string> {
   const res = await fetch(`${SUPABASE_URL}/auth/v1/admin/users`, {
     method: 'POST',
     headers: {
@@ -91,18 +90,27 @@ async function createDisposableNonAdminUser(): Promise<void> {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      email: NON_ADMIN_EMAIL,
+      email,
       password: NON_ADMIN_PASSWORD,
       email_confirm: true,
-      user_metadata: { user_name: 'co410-non-admin' },
+      user_metadata: { user_name: userName },
     }),
   });
   if (!res.ok) throw new Error(`creating disposable user: HTTP ${res.status} ${await res.text()}`);
+  return (await res.json()).id;
+}
+
+async function restDelete(path: string) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    method: 'DELETE',
+    headers: { apikey: SERVICE_ROLE_KEY, Authorization: `Bearer ${SERVICE_ROLE_KEY}` },
+  });
+  if (!res.ok) throw new Error(`delete ${path}: HTTP ${res.status} ${await res.text()}`);
 }
 
 test.describe.serial('admin pages (CO-410)', () => {
   test('a non-admin gets a real 404 on every admin route', async ({ page, context }) => {
-    await createDisposableNonAdminUser();
+    await createUser(NON_ADMIN_EMAIL, 'co410-non-admin');
     await signInAsSeedUser(context, NON_ADMIN_EMAIL, NON_ADMIN_PASSWORD);
     for (const path of [
       '/admin',
@@ -117,11 +125,11 @@ test.describe.serial('admin pages (CO-410)', () => {
     }
   });
 
-  test('a global admin does not see the Admin link gated for non-admins, and can reach the Projects page', async ({
+  test('a platform admin does not see the Admin link gated for non-admins, and can reach the Projects page', async ({
     page,
     context,
   }) => {
-    await signInAsSeedUser(context, 'ali@devminified.com', 'password123');
+    await signInAsSeedUser(context, 'omar@devminified.com', 'password123');
     await page.goto('/');
     await expect(page.getByRole('link', { name: 'Admin', exact: true })).toBeVisible();
 
@@ -135,7 +143,7 @@ test.describe.serial('admin pages (CO-410)', () => {
     context,
   }) => {
     const startedAt = Date.now();
-    await signInAsSeedUser(context, 'ali@devminified.com', 'password123');
+    await signInAsSeedUser(context, 'omar@devminified.com', 'password123');
     await page.goto('/admin/projects');
 
     await page.getByLabel('Name').fill(NEW_PROJECT_NAME);
@@ -154,7 +162,7 @@ test.describe.serial('admin pages (CO-410)', () => {
     page,
     context,
   }) => {
-    await signInAsSeedUser(context, 'ali@devminified.com', 'password123');
+    await signInAsSeedUser(context, 'omar@devminified.com', 'password123');
     await page.goto('/admin/projects');
 
     await page.getByLabel('Name').fill(NEW_PROJECT_NAME);
@@ -173,7 +181,7 @@ test.describe.serial('admin pages (CO-410)', () => {
     page,
     context,
   }) => {
-    await signInAsSeedUser(context, 'ali@devminified.com', 'password123');
+    await signInAsSeedUser(context, 'omar@devminified.com', 'password123');
     await page.goto('/admin/projects');
 
     const row = page.locator('li').filter({ hasText: NEW_PROJECT_NAME });
@@ -215,11 +223,66 @@ test.describe.serial('admin pages (CO-410)', () => {
     await expect(page.getByRole('link', { name: 'Admin' })).toHaveCount(0);
   });
 
+  test('a project admin manages only their own project and nothing fleet-wide', async ({
+    page,
+    context,
+  }) => {
+    const email = `project-admin-${UNIQUE}@devminified.com`;
+    const userId = await createUser(email, 'project-admin');
+    const ownProjectId = await findProjectId(NEW_PROJECT_NAME);
+    const otherProjectId = '33333333-3333-3333-3333-333333333333'; // seed.sql's acme-api
+    await restInsert('project_members', {
+      project_id: ownProjectId,
+      user_id: userId,
+      role: 'admin',
+    });
+    await signInAsSeedUser(context, email, NON_ADMIN_PASSWORD);
+
+    await page.goto('/admin/projects');
+    await expect(page.locator('li').filter({ hasText: NEW_PROJECT_NAME })).toBeVisible();
+    await expect(page.locator('li').filter({ hasText: 'acme-api' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Register project' })).toHaveCount(0);
+    const tabs = page.getByRole('navigation', { name: 'Admin sections' });
+    await expect(tabs.getByRole('link')).toHaveText(['Projects', 'Members']);
+    await page.locator('li').filter({ hasText: NEW_PROJECT_NAME }).locator('summary').click();
+    await expect(page.getByLabel('Dedicated bucket')).toHaveCount(0);
+
+    await page.goto(`/admin/members?project=${otherProjectId}`);
+    await expect(page.getByRole('button', { name: 'Add manual override' })).toHaveCount(0);
+
+    for (const path of [
+      '/admin/audit',
+      '/admin/agents',
+      '/admin/dashboard',
+      '/admin/config',
+      '/api/admin/audit/export',
+      `/p/${otherProjectId}`,
+    ]) {
+      const res = await page.goto(path);
+      expect(res?.status(), path).toBe(404);
+    }
+
+    // Registering is refused by the function itself, not just hidden.
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/register-project`, {
+      method: 'POST',
+      headers: {
+        apikey: ANON_KEY,
+        Authorization: `Bearer ${await accessTokenFor(email, NON_ADMIN_PASSWORD)}`,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({ name: 'nope', gitRemote: `github.com/co410-e2e/nope-${UNIQUE}` }),
+    });
+    expect(res.status).toBe(403);
+
+    // Leave the project's member list as the tests below expect it.
+    await restDelete(`project_members?project_id=eq.${ownProjectId}&user_id=eq.${userId}`);
+  });
+
   test('an admin can add a manual member override, change her role, then remove her', async ({
     page,
     context,
   }) => {
-    await signInAsSeedUser(context, 'ali@devminified.com', 'password123');
+    await signInAsSeedUser(context, 'omar@devminified.com', 'password123');
     const projectId = await findProjectId(NEW_PROJECT_NAME);
 
     await page.goto(`/admin/members?project=${projectId}`);
@@ -276,19 +339,19 @@ test.describe.serial('admin pages (CO-410)', () => {
     page,
     context,
   }) => {
-    await signInAsSeedUser(context, 'ali@devminified.com', 'password123');
+    await signInAsSeedUser(context, 'omar@devminified.com', 'password123');
     const projectId = await findProjectId(NEW_PROJECT_NAME);
 
     await page.goto(`/admin/members?project=${projectId}`);
-    const row = page.locator('tr').filter({ hasText: 'ali' });
+    const row = page.locator('tr').filter({ hasText: 'omar' });
     await row.getByRole('combobox').click();
     await page.getByRole('option', { name: 'viewer', exact: true }).click();
 
-    await expect(page.getByRole('alertdialog')).toContainText("Remove ali's admin access?");
+    await expect(page.getByRole('alertdialog')).toContainText("Remove omar's admin access?");
     await page.getByRole('alertdialog').getByRole('button', { name: 'Cancel' }).click();
 
     const roleRows = await restGet(
-      `project_members?project_id=eq.${projectId}&user_id=eq.11111111-1111-1111-1111-111111111111&select=role`,
+      `project_members?project_id=eq.${projectId}&user_id=eq.44444444-4444-4444-4444-444444444444&select=role`,
     );
     expect(roleRows[0].role).toBe('admin');
     await expect(row.getByRole('combobox')).toContainText('admin');
@@ -298,7 +361,7 @@ test.describe.serial('admin pages (CO-410)', () => {
     page,
     context,
   }) => {
-    await signInAsSeedUser(context, 'ali@devminified.com', 'password123');
+    await signInAsSeedUser(context, 'omar@devminified.com', 'password123');
     const projectId = await findProjectId(NEW_PROJECT_NAME);
 
     await page.goto(`/admin/audit?projectId=${projectId}`);
@@ -307,7 +370,7 @@ test.describe.serial('admin pages (CO-410)', () => {
     // removal — all against the same project, from the previous test.
     await expect(page.getByRole('cell', { name: 'role_change' }).first()).toBeVisible();
     await expect(page.getByRole('cell', { name: 'role_change' })).toHaveCount(3);
-    await expect(page.getByRole('cell', { name: 'ali', exact: true }).first()).toBeVisible();
+    await expect(page.getByRole('cell', { name: 'omar', exact: true }).first()).toBeVisible();
 
     const exportRes = await page.request.get(`/api/admin/audit/export?projectId=${projectId}`);
     expect(exportRes.status()).toBe(200);
@@ -357,7 +420,7 @@ test.describe.serial('admin pages (CO-410)', () => {
       'user_id,machine_id',
     );
 
-    await signInAsSeedUser(context, 'ali@devminified.com', 'password123');
+    await signInAsSeedUser(context, 'omar@devminified.com', 'password123');
     await page.goto('/admin/agents');
 
     const onlineRow = page.locator('tr').filter({ hasText: 'saras-laptop' });
@@ -398,7 +461,7 @@ test.describe.serial('admin pages (CO-410)', () => {
     });
     expect(res.status).toBe(200);
 
-    await signInAsSeedUser(context, 'ali@devminified.com', 'password123');
+    await signInAsSeedUser(context, 'omar@devminified.com', 'password123');
     await page.goto('/admin/agents');
     await expect(page.getByText('real-heartbeat-host')).toBeVisible();
   });
@@ -413,7 +476,7 @@ test.describe.serial('admin pages (CO-410)', () => {
     // including e2e-online (10 attempts, 1 error) seeded by the first
     // test in this file: 1/10 = 10.0%, the exact same SQL function
     // check-observability-alerts itself would use.
-    await signInAsSeedUser(context, 'ali@devminified.com', 'password123');
+    await signInAsSeedUser(context, 'omar@devminified.com', 'password123');
     await page.goto('/admin/dashboard');
 
     await expect(page.getByText('Fleet upload error rate')).toBeVisible();
@@ -435,7 +498,7 @@ test.describe.serial('admin pages (CO-410)', () => {
       { status: 'gave_up', duration_ms: 50 },
     ]);
 
-    await signInAsSeedUser(context, 'ali@devminified.com', 'password123');
+    await signInAsSeedUser(context, 'omar@devminified.com', 'password123');
     await page.goto('/admin/dashboard');
 
     await expect(page.getByText('Summary job latency (p50 / p95)')).toBeVisible();
@@ -454,7 +517,7 @@ test.describe.serial('admin pages (CO-410)', () => {
     page,
     context,
   }) => {
-    await signInAsSeedUser(context, 'ali@devminified.com', 'password123');
+    await signInAsSeedUser(context, 'omar@devminified.com', 'password123');
     await page.goto('/admin/config');
 
     await page.getByLabel(/Disabled rule IDs/).fill('generic-api-key\nmailgun-api-key');
@@ -463,7 +526,10 @@ test.describe.serial('admin pages (CO-410)', () => {
     await page.getByRole('button', { name: 'Save config' }).click();
     // CO-606: a genuine pinnedVersion change is gated behind a
     // confirmation dialog — confirming it is what actually submits.
-    await page.getByRole('alertdialog').getByRole('button', { name: 'Change pinned version' }).click();
+    await page
+      .getByRole('alertdialog')
+      .getByRole('button', { name: 'Change pinned version' })
+      .click();
     // CO-603: same toast-vs-inline-text overlap as the registration
     // test above — .first() targets the persistent inline message.
     await expect(page.getByText('Saved.').first()).toBeVisible();
@@ -488,12 +554,15 @@ test.describe.serial('admin pages (CO-410)', () => {
     page,
     context,
   }) => {
-    await signInAsSeedUser(context, 'ali@devminified.com', 'password123');
+    await signInAsSeedUser(context, 'omar@devminified.com', 'password123');
     await page.goto('/admin/config');
 
     await page.getByLabel(/Pinned agent version/).fill('9.9.9-no-compat-run');
     await page.getByRole('button', { name: 'Save config' }).click();
-    await page.getByRole('alertdialog').getByRole('button', { name: 'Change pinned version' }).click();
+    await page
+      .getByRole('alertdialog')
+      .getByRole('button', { name: 'Change pinned version' })
+      .click();
 
     await expect(page.getByText(/no green Claude Code compatibility run/).first()).toBeVisible();
 

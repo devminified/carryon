@@ -1,14 +1,12 @@
--- CO-503: claude_compat_runs — any global admin (is_any_project_admin,
--- same gate the /admin console itself uses) can read the compatibility
--- history; a non-admin, and even a project-level admin of some OTHER
--- project, sees nothing; no insert policy for anyone but the service
+-- CO-503: claude_compat_runs — a platform admin can read the compatibility
+-- history; a non-admin, and even a project-level admin, sees nothing; no insert policy for anyone but the service
 -- role, since record-compat-run (authenticated by a shared CI secret,
 -- not a user JWT) is the only writer.
 begin;
-select plan(5);
+select plan(6);
 
 insert into auth.users (id, email) values
-  ('d0000000-0000-0000-0000-000000000001', 'global-admin@test.local'),
+  ('d0000000-0000-0000-0000-000000000001', 'platform-admin@test.local'),
   ('d0000000-0000-0000-0000-000000000002', 'plain-viewer@test.local');
 
 insert into projects (id, name, git_remote) values
@@ -18,19 +16,34 @@ insert into project_members (project_id, user_id, role) values
   ('d0000000-0000-0000-0000-00000000000a', 'd0000000-0000-0000-0000-000000000001', 'admin'),
   ('d0000000-0000-0000-0000-00000000000a', 'd0000000-0000-0000-0000-000000000002', 'viewer');
 
+insert into auth.users (id, email) values
+  ('d0000000-0000-0000-0000-000000000003', 'project-admin@test.local');
+insert into project_members (project_id, user_id, role) values
+  ('d0000000-0000-0000-0000-00000000000a', 'd0000000-0000-0000-0000-000000000003', 'admin');
+insert into platform_admins (user_id) values
+  ('d0000000-0000-0000-0000-000000000001');
+
 insert into claude_compat_runs (carryon_version, claude_code_version, version_label, os, passed) values
   ('v0.4.0', '2.1.321', 'latest', 'ubuntu-latest', true),
   ('v0.4.0', '2.1.263', 'pinned', 'ubuntu-latest', false);
 
--- An admin of (any) project can read the fleet-wide compat run list.
+-- A platform admin can read the fleet-wide compat run list.
 set local role authenticated;
 set local request.jwt.claim.sub = 'd0000000-0000-0000-0000-000000000001';
 select results_eq(
   $$select count(*) from claude_compat_runs$$,
-  $$values (2::bigint)$$, 'an admin of any project can read the fleet-wide compat run list'
+  $$values (2::bigint)$$, 'a platform admin can read the fleet-wide compat run list'
 );
 
--- A plain viewer (not an admin of anything) sees none of it.
+reset role;
+set local role authenticated;
+set local request.jwt.claim.sub = 'd0000000-0000-0000-0000-000000000003';
+select results_eq(
+  $$select count(*) from claude_compat_runs$$,
+  $$values (0::bigint)$$, 'a project admin cannot read the compat run list'
+);
+
+-- A plain viewer sees none of it.
 reset role;
 set local role authenticated;
 set local request.jwt.claim.sub = 'd0000000-0000-0000-0000-000000000002';

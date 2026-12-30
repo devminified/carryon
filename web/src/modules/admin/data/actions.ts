@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { requireGlobalAdmin } from '@/shared/lib/auth';
+import { canManageProject, requireConsoleAccess, requirePlatformAdmin } from '@/shared/lib/auth';
 import { createAdminClient } from '@/shared/lib/supabase/admin';
 import { callEdgeFunction, EdgeFunctionError } from '@/shared/lib/edge-function';
 import {
@@ -18,7 +18,7 @@ export type AdminActionState = { error?: string; success?: boolean } | null;
 
 // CO-410's own "every config change writes an audit row" testing
 // point, applied to every write this module makes — actor is always
-// the signed-in admin who made the change (requireGlobalAdmin already
+// the signed-in admin who made the change (an access check already
 // ran before every call site below), never a client-supplied field.
 async function logAdminAction(
   admin: ReturnType<typeof createAdminClient>,
@@ -47,8 +47,11 @@ function formString(formData: FormData, key: string): string {
   return (formData.get(key) ?? '').toString();
 }
 
-export async function registerProjectAction(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
-  const user = await requireGlobalAdmin();
+export async function registerProjectAction(
+  _prev: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  const user = await requirePlatformAdmin();
   const parsed = registerProjectSchema.safeParse({
     name: formString(formData, 'name'),
     gitRemote: formString(formData, 'gitRemote'),
@@ -65,14 +68,24 @@ export async function registerProjectAction(_prev: AdminActionState, formData: F
   }
 
   const admin = createAdminClient();
-  await logAdminAction(admin, 'project_registered', user.id, null, `registered ${parsed.data.gitRemote}`);
+  await logAdminAction(
+    admin,
+    'project_registered',
+    user.id,
+    null,
+    `registered ${parsed.data.gitRemote}`,
+  );
 
   revalidatePath('/admin/projects');
   return { success: true };
 }
 
-export async function updateProjectSettingsAction(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
-  const user = await requireGlobalAdmin();
+export async function updateProjectSettingsAction(
+  _prev: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  const access = await requireConsoleAccess();
+  const { user } = access;
   const parsed = updateProjectSettingsSchema.safeParse({
     projectId: formString(formData, 'projectId'),
     bucket: formString(formData, 'bucket'),
@@ -87,6 +100,7 @@ export async function updateProjectSettingsAction(_prev: AdminActionState, formD
     notifyDigest: formData.get('notifyDigest') === 'on',
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input' };
+  if (!canManageProject(access, parsed.data.projectId)) return { error: 'Project not found.' };
 
   const admin = createAdminClient();
   const { data: existing, error: existingErr } = await admin
@@ -99,7 +113,9 @@ export async function updateProjectSettingsAction(_prev: AdminActionState, formD
   const { error: projectErr } = await admin
     .from('projects')
     .update({
-      bucket: parsed.data.bucket,
+      // A dedicated bucket decides where a client's data is stored:
+      // platform admins only, left unchanged for everyone else.
+      ...(access.isPlatform ? { bucket: parsed.data.bucket } : {}),
       retention_days_after_close: parsed.data.retentionDaysAfterClose,
       closed_at: parsed.data.closed ? (existing.closed_at ?? new Date().toISOString()) : null,
       daily_token_budget: parsed.data.dailyTokenBudget,
@@ -127,14 +143,19 @@ export async function updateProjectSettingsAction(_prev: AdminActionState, formD
   return { success: true };
 }
 
-export async function addMemberOverrideAction(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
-  const user = await requireGlobalAdmin();
+export async function addMemberOverrideAction(
+  _prev: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  const access = await requireConsoleAccess();
+  const { user } = access;
   const parsed = addMemberOverrideSchema.safeParse({
     projectId: formString(formData, 'projectId'),
     email: formString(formData, 'email'),
     role: formString(formData, 'role'),
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input' };
+  if (!canManageProject(access, parsed.data.projectId)) return { error: 'Project not found.' };
 
   const admin = createAdminClient();
   // No direct "get user by email" in the admin API — listUsers() and a
@@ -147,26 +168,44 @@ export async function addMemberOverrideAction(_prev: AdminActionState, formData:
   const match = usersPage.users.find((u) => u.email?.toLowerCase() === parsed.data.email);
   if (!match) return { error: `No Carryon user has signed in with ${parsed.data.email} yet.` };
 
-  const { error: upsertErr } = await admin.from('project_members').upsert(
-    { project_id: parsed.data.projectId, user_id: match.id, role: parsed.data.role, source: 'manual' },
-    { onConflict: 'project_id,user_id' },
-  );
+  const { error: upsertErr } = await admin
+    .from('project_members')
+    .upsert(
+      {
+        project_id: parsed.data.projectId,
+        user_id: match.id,
+        role: parsed.data.role,
+        source: 'manual',
+      },
+      { onConflict: 'project_id,user_id' },
+    );
   if (upsertErr) return { error: upsertErr.message };
 
-  await logAdminAction(admin, 'role_change', user.id, parsed.data.projectId, `added ${parsed.data.email} as ${parsed.data.role}`);
+  await logAdminAction(
+    admin,
+    'role_change',
+    user.id,
+    parsed.data.projectId,
+    `added ${parsed.data.email} as ${parsed.data.role}`,
+  );
 
   revalidatePath('/admin/members');
   return { success: true };
 }
 
-export async function updateMemberRoleAction(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
-  const user = await requireGlobalAdmin();
+export async function updateMemberRoleAction(
+  _prev: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  const access = await requireConsoleAccess();
+  const { user } = access;
   const parsed = updateMemberRoleSchema.safeParse({
     projectId: formString(formData, 'projectId'),
     userId: formString(formData, 'userId'),
     role: formString(formData, 'role'),
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input' };
+  if (!canManageProject(access, parsed.data.projectId)) return { error: 'Project not found.' };
 
   const admin = createAdminClient();
   const { error } = await admin
@@ -176,19 +215,30 @@ export async function updateMemberRoleAction(_prev: AdminActionState, formData: 
     .eq('user_id', parsed.data.userId);
   if (error) return { error: error.message };
 
-  await logAdminAction(admin, 'role_change', user.id, parsed.data.projectId, `changed role to ${parsed.data.role}`);
+  await logAdminAction(
+    admin,
+    'role_change',
+    user.id,
+    parsed.data.projectId,
+    `changed role to ${parsed.data.role}`,
+  );
 
   revalidatePath('/admin/members');
   return { success: true };
 }
 
-export async function removeMemberAction(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
-  const user = await requireGlobalAdmin();
+export async function removeMemberAction(
+  _prev: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  const access = await requireConsoleAccess();
+  const { user } = access;
   const parsed = removeMemberSchema.safeParse({
     projectId: formString(formData, 'projectId'),
     userId: formString(formData, 'userId'),
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input' };
+  if (!canManageProject(access, parsed.data.projectId)) return { error: 'Project not found.' };
 
   const admin = createAdminClient();
   const { error } = await admin
@@ -204,8 +254,11 @@ export async function removeMemberAction(_prev: AdminActionState, formData: Form
   return { success: true };
 }
 
-export async function updateRedactionConfigAction(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
-  const user = await requireGlobalAdmin();
+export async function updateRedactionConfigAction(
+  _prev: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  const user = await requirePlatformAdmin();
   const disabledRuleIds = formString(formData, 'disabledRuleIds')
     .split(/[\n,]/)
     .map((s) => s.trim())

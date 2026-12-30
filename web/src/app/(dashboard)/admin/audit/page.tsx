@@ -1,4 +1,4 @@
-import { requireGlobalAdmin } from '@/shared/lib/auth';
+import { requirePlatformAdmin } from '@/shared/lib/auth';
 import {
   AUDIT_PAGE_SIZE,
   listAuditLog,
@@ -20,7 +20,7 @@ export default async function AdminAuditPage({
     until?: string;
   }>;
 }) {
-  await requireGlobalAdmin();
+  await requirePlatformAdmin();
   const params = await searchParams;
   const [rows, actions, projects] = await Promise.all([
     listAuditLog({
@@ -31,7 +31,7 @@ export default async function AdminAuditPage({
       until: params.until,
     }),
     listDistinctAuditActions(),
-    listProjectsForPicker(),
+    listProjectsForPicker(null),
   ]);
 
   return (

@@ -25,7 +25,7 @@
 // aren't expressible via RLS at all.
 import { z } from "npm:zod@4.6.7";
 import { errorResponse, json } from "../_shared/http.ts";
-import { hasMinRole } from "../_shared/membership.ts";
+import { hasMinRole, memberRole } from "../_shared/membership.ts";
 import { resolveBucket } from "../_shared/storage.ts";
 import {
   adminClient as realAdminClient,
@@ -133,17 +133,17 @@ export async function handle(
   // this is the database itself answering "what's my role," not an
   // app-level check trusted to match it.
   const caller = deps.callerClient(req.headers.get("Authorization")!);
-  const { data: memberRow, error: memberErr } = await caller
-    .from("project_members")
-    .select("role")
-    .eq("project_id", session.project_id)
-    .eq("user_id", user.id)
-    .maybeSingle();
-  if (memberErr) {
-    console.error("get-manifest: membership lookup failed", memberErr.code);
+  let role: string | null;
+  try {
+    role = await memberRole(caller, session.project_id, user.id);
+  } catch (e) {
+    console.error(
+      "get-manifest: membership lookup failed",
+      (e as { code?: string }).code,
+    );
     return errorResponse(500, "internal_error");
   }
-  if (!hasMinRole(memberRow?.role ?? null, "resumer")) {
+  if (!hasMinRole(role, "resumer")) {
     return errorResponse(403, "forbidden");
   }
 

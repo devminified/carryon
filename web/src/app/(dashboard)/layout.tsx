@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { SIDEBAR_COOKIE } from '@/shared/constants/sidebar';
-import { isGlobalAdmin, requireUser } from '@/shared/lib/auth';
+import { getConsoleAccess, requireUser } from '@/shared/lib/auth';
 import { UserMenu } from '@/modules/auth/ui/user-menu';
 import { AppHeader } from '@/shared/ui/app-header';
 import { Rail } from '@/shared/ui/rail';
@@ -8,7 +8,7 @@ import { SidebarProvider } from '@/shared/ui/sidebar-state';
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
-  const isAdmin = await isGlobalAdmin();
+  const isAdmin = (await getConsoleAccess()) !== null;
   const expanded = (await cookies()).get(SIDEBAR_COOKIE)?.value === 'expanded';
 
   return (

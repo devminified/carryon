@@ -13,6 +13,7 @@
 import { z } from "npm:zod@4.6.7";
 import { errorResponse, json } from "../_shared/http.ts";
 import { isCanonicalRemote } from "../_shared/remote.ts";
+import { memberRole } from "../_shared/membership.ts";
 import {
   adminClient as realAdminClient,
   requireUser as realRequireUser,
@@ -76,22 +77,21 @@ export async function handle(
     return errorResponse(404, "not_found");
   }
 
-  const { data: member, error: memberErr } = await admin
-    .from("project_members")
-    .select("role")
-    .eq("project_id", proj.id)
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (memberErr) {
-    console.error("match-project: member lookup failed", memberErr.code);
+  let role: string | null;
+  try {
+    role = await memberRole(admin, proj.id, user.id);
+  } catch (e) {
+    console.error(
+      "match-project: member lookup failed",
+      (e as { code?: string }).code,
+    );
     return errorResponse(500, "internal_error");
   }
-  if (!member) {
+  if (!role) {
     return errorResponse(403, "forbidden");
   }
 
-  return json({ projectId: proj.id, role: member.role }, 200);
+  return json({ projectId: proj.id, role }, 200);
 }
 
 if (import.meta.main) {

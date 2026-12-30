@@ -12,8 +12,7 @@ export default async function OverviewPage() {
       <div className="flex flex-col gap-4">
         <PageHeader title="Projects" />
         <EmptyState>
-          You&apos;re not a member of any project yet. Ask an admin to add you, or register one with{' '}
-          <code className="bg-muted rounded px-1 py-0.5">carryon admin project add</code>.
+          You&apos;re not a member of any project yet. Ask an admin to add you.
         </EmptyState>
       </div>
     );

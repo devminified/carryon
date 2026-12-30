@@ -1,5 +1,6 @@
 import { assertEquals } from "jsr:@std/assert@1.0.19";
 import { type Deps, handle } from "./index.ts";
+import { fakePlatformAdmins } from "../_shared/test_platform_admins.ts";
 
 // deno-lint-ignore no-explicit-any
 function fakeUser(id = "u1"): any {
@@ -45,6 +46,7 @@ function fakeDeps(opts: {
               }),
             };
           }
+          if (table === "platform_admins") return fakePlatformAdmins();
           if (table === "project_members") {
             return {
               select: () => ({

@@ -51,6 +51,16 @@ func provisionLocalProject(ctx context.Context, apiURL, anonKey, dbURL string, c
 			return "", nil, fmt.Errorf("accepting the data policy for %s: %w", c.Email, err)
 		}
 	}
+	// Only platform admins can register a project.
+	adminID, err := resolveUserID(dbURL, creds[0].Email)
+	if err != nil {
+		return "", nil, fmt.Errorf("resolving user id for %s: %w", creds[0].Email, err)
+	}
+	if err := psqlExec(dbURL, fmt.Sprintf(
+		"insert into platform_admins (user_id) values ('%s') on conflict do nothing;", adminID)); err != nil {
+		return "", nil, fmt.Errorf("making %s a platform admin: %w", creds[0].Email, err)
+	}
+
 	remote, err := project.NormalizeRemote(fmt.Sprintf("file://localhost/tmp/carryon-loadtest-%d.git", time.Now().UnixNano()))
 	if err != nil {
 		return "", nil, fmt.Errorf("normalizing a throwaway remote: %w", err)

@@ -15,7 +15,7 @@
 
 import { z } from "npm:zod@4.6.7";
 import { errorResponse, json } from "../_shared/http.ts";
-import { hasMinRole } from "../_shared/membership.ts";
+import { hasMinRole, memberRole } from "../_shared/membership.ts";
 import {
   adminClient as realAdminClient,
   callerClient as realCallerClient,
@@ -79,17 +79,17 @@ export async function handle(
   }
 
   const caller = deps.callerClient(authHeader!);
-  const { data: memberRow, error: memberErr } = await caller
-    .from("project_members")
-    .select("role")
-    .eq("project_id", session.project_id)
-    .eq("user_id", user.id)
-    .maybeSingle();
-  if (memberErr) {
-    console.error("confirm-pull: membership lookup failed", memberErr.code);
+  let role: string | null;
+  try {
+    role = await memberRole(caller, session.project_id, user.id);
+  } catch (e) {
+    console.error(
+      "confirm-pull: membership lookup failed",
+      (e as { code?: string }).code,
+    );
     return errorResponse(500, "internal_error");
   }
-  if (!hasMinRole(memberRow?.role ?? null, "resumer")) {
+  if (!hasMinRole(role, "resumer")) {
     return errorResponse(403, "forbidden");
   }
 

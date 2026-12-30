@@ -1,17 +1,13 @@
 // CO-104: `carryon admin project add` calls this to register a project.
-// The caller becomes the project's first member with role "admin" — there's
-// no other way to bootstrap membership for a project that doesn't exist
-// yet. Stays on the service role even after CO-302's RLS landed: there's
-// no project_members row yet for the new project, so no policy could
-// let this caller's own insert through on their own — projects/
-// project_members have no RLS rule for "the person about to become
-// this project's first admin," the same kind of bootstrapping
-// architecture.md carves the service role out for. Identity still
-// comes from the caller's own JWT, never a client-supplied field.
+// Only platform admins may register one. The caller becomes the new
+// project's first member with role "admin". Writes stay on the service
+// role: projects has no insert policy. Identity comes from the caller's
+// own JWT, never a client-supplied field.
 
 import { z } from "npm:zod@4.6.7";
 import { errorResponse, json } from "../_shared/http.ts";
 import { isCanonicalRemote } from "../_shared/remote.ts";
+import { isPlatformAdmin } from "../_shared/membership.ts";
 import {
   adminClient as realAdminClient,
   requireUser as realRequireUser,
@@ -62,6 +58,24 @@ export async function handle(
   }
 
   const admin = deps.adminClient();
+
+  let allowed: boolean;
+  try {
+    allowed = await isPlatformAdmin(admin, user.id);
+  } catch (e) {
+    console.error(
+      "register-project: platform admin lookup failed",
+      (e as { code?: string }).code,
+    );
+    return errorResponse(500, "internal_error");
+  }
+  if (!allowed) {
+    return errorResponse(
+      403,
+      "forbidden",
+      "only platform admins can register projects",
+    );
+  }
 
   const { data: project, error: insertErr } = await admin
     .from("projects")

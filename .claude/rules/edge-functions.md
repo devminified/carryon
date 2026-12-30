@@ -42,6 +42,10 @@ The named RPCs: `register-session`, `register-chunk`, `confirm-chunk`, `end-sess
 
 `check-signup-org` (issue #63) is Supabase Auth's "before user created" hook, not an RPC any client calls. No user JWT (`verify_jwt = false`): it verifies the hook's Standard Webhooks signature instead. It touches no table. See `auth.md` for what it enforces and how to turn it on.
 
+`register-project` (CO-104) is for platform admins only (403 otherwise). It writes with the service role, since `projects` has no insert policy.
+
+Every membership check goes through `_shared/membership.ts`'s `memberRole()`, which treats a platform admin as `admin` of every project, matching `has_role()`. Don't query `project_members` inline.
+
 ## Contract
 
 ```ts
