@@ -81,14 +81,26 @@ func New(iface kservice.Interface) (kservice.Service, error) {
 	return s, nil
 }
 
-// Install registers the service with the OS and starts it. Safe to call
-// when already installed and/or already running (CO-106: idempotent).
+// Install registers the service with the OS and starts it. A running agent
+// is restarted, so that re-running it after an upgrade replaces the old
+// process. Safe to call again (CO-106: idempotent).
 func Install() error {
 	s, err := New(noopInterface{})
 	if err != nil {
 		return err
 	}
+	return installAndStart(s)
+}
 
+// controller is the part of kservice.Service that Install needs.
+type controller interface {
+	Status() (kservice.Status, error)
+	Install() error
+	Start() error
+	Restart() error
+}
+
+func installAndStart(s controller) error {
 	if _, statusErr := s.Status(); statusErr != nil {
 		// Status errors when the service isn't registered with the OS yet
 		// — this is the "not installed" case kardianos/service doesn't
@@ -102,6 +114,9 @@ func Install() error {
 
 	status, err := s.Status()
 	if err == nil && status == kservice.StatusRunning {
+		if err := s.Restart(); err != nil {
+			return fmt.Errorf("restarting service: %w", err)
+		}
 		return nil
 	}
 	if err := s.Start(); err != nil {
