@@ -11,6 +11,8 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    # Holds the CARRYON_DEFAULT_* values, so released binaries point at staging.
+    environment: staging
     steps:
       - uses: actions/checkout@v7
         with:
@@ -34,6 +36,10 @@ jobs:
           args: release --clean --skip=publish
         env:
           UPDATE_PUBLIC_KEY_HEX: ${{ secrets.UPDATE_PUBLIC_KEY_HEX }}
+          # The backend a released binary uses when config.toml names none.
+          # Unset leaves the binary with no default.
+          CARRYON_DEFAULT_API_URL: ${{ secrets.CARRYON_DEFAULT_API_URL }}
+          CARRYON_DEFAULT_ANON_KEY: ${{ secrets.CARRYON_DEFAULT_ANON_KEY }}
 
       # CO-308's own signed release manifest (internal/update's
       # ParseAndVerify counterpart) — skipped gracefully, not a build

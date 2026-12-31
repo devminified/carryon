@@ -1,6 +1,8 @@
 // Package config reads the laptop's ~/.carryon/config.toml, which points
 // the binary at a backend (local, staging, production, or self-hosted) —
 // the same build works against any of them by changing this one file.
+// A release build may also carry a default backend, used when the file
+// names none.
 package config
 
 import (
@@ -14,16 +16,26 @@ import (
 	"github.com/BurntSushi/toml"
 )
 
-// ErrNotConfigured is returned when ~/.carryon/config.toml doesn't exist yet.
+// DefaultAPIURL and DefaultAnonKey are the backend a release build points
+// at, set by GoReleaser with -ldflags -X. Both are empty in a source build.
+// They only apply as a pair: a config.toml that sets one of api_url or
+// anon_key must set the other, so two backends are never mixed.
+var (
+	DefaultAPIURL  string
+	DefaultAnonKey string
+)
+
+// ErrNotConfigured is returned when neither ~/.carryon/config.toml nor the
+// build names a backend.
 var ErrNotConfigured = errors.New("carryon is not configured: create ~/.carryon/config.toml with api_url and anon_key")
 
 // Config is the laptop-level backend configuration.
 type Config struct {
 	// APIURL is the Supabase project URL, e.g. https://xyz.supabase.co or
 	// http://127.0.0.1:54421 for local dev.
-	APIURL string `toml:"api_url"`
+	APIURL string `toml:"api_url,omitempty"`
 	// AnonKey is the project's anon/publishable key (safe to embed client-side).
-	AnonKey string `toml:"anon_key"`
+	AnonKey string `toml:"anon_key,omitempty"`
 	// Repos remembers where `carryon pull` (CO-206) already found or
 	// cloned a project's local working copy, so later pulls don't ask
 	// again or clone a second copy. Keyed by the project's canonical
@@ -43,6 +55,19 @@ type Config struct {
 	// change across a reinstall) and never sent anywhere but this
 	// laptop's own heartbeat calls.
 	MachineID string `toml:"machine_id,omitempty"`
+
+	// usingDefaults records that APIURL and AnonKey came from the build,
+	// so Save doesn't pin them into the file and a later release can
+	// still move them.
+	usingDefaults bool
+}
+
+// ApplyDefaults fills in the build's backend if c names none.
+func (c *Config) ApplyDefaults() {
+	if c.APIURL == "" && c.AnonKey == "" && DefaultAPIURL != "" && DefaultAnonKey != "" {
+		c.APIURL, c.AnonKey = DefaultAPIURL, DefaultAnonKey
+		c.usingDefaults = true
+	}
 }
 
 // Dir returns ~/.carryon, creating it with mode 0700 if it doesn't exist.
@@ -66,20 +91,21 @@ func path() (string, error) {
 	return filepath.Join(dir, "config.toml"), nil
 }
 
-// Load reads ~/.carryon/config.toml. Returns ErrNotConfigured if it doesn't
-// exist yet.
+// Load reads ~/.carryon/config.toml, falling back to the build's default
+// backend. Returns ErrNotConfigured if neither names one.
 func Load() (*Config, error) {
-	p, err := path()
+	cfg, err := LoadRaw()
 	if err != nil {
 		return nil, err
 	}
-	if _, err := os.Stat(p); errors.Is(err, os.ErrNotExist) {
+	cfg.ApplyDefaults()
+	if cfg.APIURL == "" && cfg.AnonKey == "" {
 		return nil, ErrNotConfigured
 	}
 
-	var cfg Config
-	if _, err := toml.DecodeFile(p, &cfg); err != nil {
-		return nil, fmt.Errorf("parsing %s: %w", p, err)
+	p, err := path()
+	if err != nil {
+		return nil, err
 	}
 	if cfg.APIURL == "" {
 		return nil, fmt.Errorf("%s: api_url is required", p)
@@ -94,11 +120,11 @@ func Load() (*Config, error) {
 			return nil, fmt.Errorf("generating machine id: %w", err)
 		}
 		cfg.MachineID = id
-		if err := Save(&cfg); err != nil {
+		if err := Save(cfg); err != nil {
 			return nil, fmt.Errorf("persisting generated machine id: %w", err)
 		}
 	}
-	return &cfg, nil
+	return cfg, nil
 }
 
 // LoadRaw reads ~/.carryon/config.toml like Load, but skips the
@@ -143,6 +169,11 @@ func Save(cfg *Config) error {
 		return err
 	}
 
+	out := *cfg
+	if out.usingDefaults && out.APIURL == DefaultAPIURL && out.AnonKey == DefaultAnonKey {
+		out.APIURL, out.AnonKey = "", ""
+	}
+
 	tmp := p + ".tmp"
 	// tmp is built from our own computed ~/.carryon path, not external
 	// input.
@@ -150,7 +181,7 @@ func Save(cfg *Config) error {
 	if err != nil {
 		return fmt.Errorf("creating %s: %w", tmp, err)
 	}
-	if err := toml.NewEncoder(f).Encode(cfg); err != nil {
+	if err := toml.NewEncoder(f).Encode(&out); err != nil {
 		_ = f.Close()
 		_ = os.Remove(tmp)
 		return fmt.Errorf("writing %s: %w", tmp, err)

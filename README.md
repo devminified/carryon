@@ -58,7 +58,7 @@ Requires Go 1.23+.
 
 ## Set up
 
-1. **Point carryon at a backend.** Create `~/.carryon/config.toml`:
+1. **Point carryon at a backend.** Skip this if your release was built with your team's backend (`carryon config get api_url` prints it). Otherwise, create `~/.carryon/config.toml`:
 
    ```toml
    api_url  = "https://xyz.supabase.co"   # ask whoever runs your Carryon backend for this
@@ -111,7 +111,7 @@ Requires Go 1.23+.
 
 ## Environment variables
 
-End users installing the `carryon` CLI only ever need `~/.carryon/config.toml` (step 1 above). Everything below is for running or developing the backend and web app — each lives in its own gitignored file, never committed; copy the matching `.env.example` and fill it in.
+End users installing the `carryon` CLI need at most `~/.carryon/config.toml` (step 1 above). Everything below is for running or developing the backend and web app — each lives in its own gitignored file, never committed; copy the matching `.env.example` and fill it in.
 
 | File | Used by | What's in it |
 | --- | --- | --- |

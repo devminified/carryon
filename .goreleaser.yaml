@@ -16,6 +16,8 @@ builds:
       - >-
         -s -w -X main.version={{.Version}} -X main.commit={{.Commit}} -X main.date={{.Date}}
         -X main.updatePublicKeyHex={{.Env.UPDATE_PUBLIC_KEY_HEX}}
+        -X github.com/devminified/carryon/internal/config.DefaultAPIURL={{ index .Env "CARRYON_DEFAULT_API_URL" }}
+        -X github.com/devminified/carryon/internal/config.DefaultAnonKey={{ index .Env "CARRYON_DEFAULT_ANON_KEY" }}
     goos:
       - darwin
       - linux

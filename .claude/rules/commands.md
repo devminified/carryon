@@ -47,6 +47,8 @@ Both `supabase/functions/**` and `supabase/migrations/**` auto-deploy to `carryo
 
 The binary reads its backend from `~/.carryon/config.toml` (`api_url`, `anon_key`) — the same build points at local, staging (`carryon-staging`), production (`carryon-prod`), or a self-hosted instance. Never hardcode an environment's URL in Go source.
 
+A release build can carry a default backend, used when `config.toml` names neither value: `release.yml` passes the `CARRYON_DEFAULT_API_URL` and `CARRYON_DEFAULT_ANON_KEY` secrets of the `staging` GitHub environment to GoReleaser. Unset, or in a source build, there is no default.
+
 ## Release signing (CO-308)
 
 `release.yml` builds once (`goreleaser release --clean --skip=publish`), signs a release manifest with `cmd/carryon-sign-manifest` if `UPDATE_SIGNING_PRIVATE_KEY_HEX` is set, then creates the real GitHub release and uploads every asset via `gh release create` — never a second `goreleaser` invocation, since rebuilding would embed a different `-X main.date=...` and invalidate whatever was just signed. `UPDATE_PUBLIC_KEY_HEX` (baked into every release build via `-ldflags`) and `UPDATE_SIGNING_PRIVATE_KEY_HEX` (the signing step only) are both unset today — see `docs/co-308-fleet-rollout.md` for the one-time `carryon-sign-manifest genkey` step that provisions them for real, and why every laptop's daily update check stays a safe no-op until then.
