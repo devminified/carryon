@@ -47,7 +47,7 @@ Both `supabase/functions/**` and `supabase/migrations/**` auto-deploy to `carryo
 
 The binary reads its backend from `~/.carryon/config.toml` (`api_url`, `anon_key`) — the same build points at local, staging (`carryon-staging`), production (`carryon-prod`), or a self-hosted instance. Never hardcode an environment's URL in Go source.
 
-A release build can carry a default backend, used when `config.toml` names neither value: `release.yml` passes the `CARRYON_DEFAULT_API_URL` and `CARRYON_DEFAULT_ANON_KEY` repository variables to GoReleaser. Unset, or in a source build, there is no default.
+A release build can carry a default backend, used when `config.toml` names neither value: `release.yml` passes the `CARRYON_DEFAULT_API_URL` and `CARRYON_DEFAULT_ANON_KEY` secrets of the `staging` GitHub environment to GoReleaser. Unset, or in a source build, there is no default.
 
 ## Release signing (CO-308)
 
