@@ -136,3 +136,64 @@ func TestSaveWritesPrivateFile(t *testing.T) {
 		t.Errorf("config.toml mode = %o, want 0600", perm)
 	}
 }
+
+func setDefaults(t *testing.T, url, key string) {
+	t.Helper()
+	oldURL, oldKey := DefaultAPIURL, DefaultAnonKey
+	DefaultAPIURL, DefaultAnonKey = url, key
+	t.Cleanup(func() { DefaultAPIURL, DefaultAnonKey = oldURL, oldKey })
+}
+
+func TestLoadUsesBuildDefaultsWithoutPinningThem(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("USERPROFILE", os.Getenv("HOME"))
+	setDefaults(t, "https://one.example.com", "key-one")
+
+	first, err := Load()
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if first.APIURL != "https://one.example.com" || first.AnonKey != "key-one" || first.MachineID == "" {
+		t.Fatalf("unexpected config: %+v", first)
+	}
+	// What `carryon pull` does: save a loaded config.
+	if err := Save(first); err != nil {
+		t.Fatalf("Save: %v", err)
+	}
+
+	setDefaults(t, "https://two.example.com", "key-two")
+	second, err := Load()
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if second.APIURL != "https://two.example.com" || second.AnonKey != "key-two" {
+		t.Errorf("a later release's defaults were not used: %+v", second)
+	}
+	if second.MachineID != first.MachineID {
+		t.Errorf("machine id changed: %q -> %q", first.MachineID, second.MachineID)
+	}
+}
+
+func TestLoadPrefersFileAndNeverMixesBackends(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("USERPROFILE", os.Getenv("HOME"))
+	setDefaults(t, "https://default.example.com", "default-key")
+
+	if err := Save(&Config{APIURL: "http://own.example.com"}); err != nil {
+		t.Fatalf("Save: %v", err)
+	}
+	if cfg, err := Load(); err == nil {
+		t.Fatalf("api_url alone must not borrow the default anon key, got %+v", cfg)
+	}
+
+	if err := Save(&Config{APIURL: "http://own.example.com", AnonKey: "own-key"}); err != nil {
+		t.Fatalf("Save: %v", err)
+	}
+	cfg, err := Load()
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if cfg.APIURL != "http://own.example.com" || cfg.AnonKey != "own-key" {
+		t.Errorf("file values were not used: %+v", cfg)
+	}
+}

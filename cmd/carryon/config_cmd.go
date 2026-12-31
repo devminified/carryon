@@ -99,6 +99,7 @@ func runConfigGet(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		return err
 	}
+	cfg.ApplyDefaults() // print what every other command would use
 
 	_, _ = fmt.Fprintln(cmd.OutOrStdout(), field.get(cfg))
 	return nil

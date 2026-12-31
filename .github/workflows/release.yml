@@ -34,6 +34,11 @@ jobs:
           args: release --clean --skip=publish
         env:
           UPDATE_PUBLIC_KEY_HEX: ${{ secrets.UPDATE_PUBLIC_KEY_HEX }}
+          # The backend a released binary uses when config.toml names none.
+          # Repository variables, not secrets: the anon key is public by
+          # design. Unset leaves the binary with no default.
+          CARRYON_DEFAULT_API_URL: ${{ vars.CARRYON_DEFAULT_API_URL }}
+          CARRYON_DEFAULT_ANON_KEY: ${{ vars.CARRYON_DEFAULT_ANON_KEY }}
 
       # CO-308's own signed release manifest (internal/update's
       # ParseAndVerify counterpart) — skipped gracefully, not a build
