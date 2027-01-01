@@ -1,4 +1,4 @@
-import { ImageIcon } from 'lucide-react';
+import { ImageIcon, Sparkles, User } from 'lucide-react';
 import { rawType, viewBlock } from '../lib/display';
 import type { ContentBlock, TranscriptEntry } from '../lib/parse-transcript';
 import { Disclosure } from './disclosure';
@@ -129,7 +129,12 @@ export function EntryRow({
   return (
     <div className={`flex flex-col ${showLabel ? 'pt-3' : 'pt-1'} ${align}`}>
       {showLabel && (
-        <span className="text-muted-foreground mb-1 text-xs font-medium">
+        <span className="text-muted-foreground mb-1 inline-flex items-center gap-1.5 text-xs font-medium">
+          {entry.role === 'user' ? (
+            <User aria-hidden="true" className="size-3.5" />
+          ) : (
+            <Sparkles aria-hidden="true" className="text-primary size-3.5" />
+          )}
           {entry.role === 'user' ? 'Developer' : 'Claude'}
         </span>
       )}

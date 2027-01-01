@@ -62,6 +62,7 @@ export function DeviceApproval({ account }: { account: string }) {
         autoComplete="off"
         maxLength={20}
         required
+        className="h-12 text-center font-mono text-lg tracking-widest uppercase md:text-lg"
       />
       <Button type="submit" disabled={isLooking}>
         {isLooking ? 'Checking…' : 'Continue'}

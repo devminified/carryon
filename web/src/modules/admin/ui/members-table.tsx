@@ -16,6 +16,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/shared/ui/alert-dialog';
+import { Avatar } from '@/shared/ui/avatar';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
@@ -36,7 +37,7 @@ const MEMBER_COLUMNS: ColumnDef<MemberWithLogin>[] = [
   { id: 'member', header: 'Member' },
   { id: 'role', header: 'Role' },
   { id: 'source', header: 'Source' },
-  { id: 'actions', header: '' },
+  { id: 'actions', header: () => <span className="sr-only">Actions</span> },
 ];
 
 function MemberRow({ member }: { member: MemberWithLogin }) {
@@ -101,12 +102,7 @@ function MemberRow({ member }: { member: MemberWithLogin }) {
     <TableRow>
       <TableCell>
         <div className="flex items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="bg-muted text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-medium uppercase"
-          >
-            {name.slice(0, 2)}
-          </span>
+          <Avatar name={name} />
           <div>
             <div className="text-foreground font-medium">{name}</div>
             {member.email && member.email !== name && (
@@ -117,7 +113,7 @@ function MemberRow({ member }: { member: MemberWithLogin }) {
       </TableCell>
       <TableCell>
         <Select value={optimisticRole} disabled={roleIsPending} onValueChange={onRoleChange}>
-          <SelectTrigger size="sm">
+          <SelectTrigger size="sm" aria-label={`Access level of ${name}`}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

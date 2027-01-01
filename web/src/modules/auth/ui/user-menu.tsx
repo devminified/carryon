@@ -1,30 +1,13 @@
 import { LogOut } from 'lucide-react';
 import { signOut } from '../data/actions';
 import type { CurrentUser } from '@/shared/lib/auth';
+import { Avatar } from '@/shared/ui/avatar';
 import { Button } from '@/shared/ui/button';
 
 // The signed-in person and the sign-out control, in the rail's bottom
 // slot. The collapsed rail and the phone bar show the avatar alone; the
 // expanded rail (rail.tsx) adds the name and handle. Signing out stays one
 // click, with "Sign out" as the button's accessible name.
-function Avatar({ name, url }: { name: string; url: string | null }) {
-  return (
-    <span className="bg-muted text-muted-foreground relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-medium uppercase">
-      {/* Initials sit underneath, so they show if the picture can't load. */}
-      <span aria-hidden="true">{name.slice(0, 2)}</span>
-      {url?.startsWith('https://') && (
-        // eslint-disable-next-line @next/next/no-img-element -- a tiny remote avatar; not worth an image-optimiser allowlist
-        <img
-          src={url}
-          alt=""
-          referrerPolicy="no-referrer"
-          className="absolute inset-0 size-full object-cover"
-        />
-      )}
-    </span>
-  );
-}
-
 export function UserMenu({ user }: { user: CurrentUser }) {
   const name = user.fullName ?? user.githubLogin ?? user.email ?? 'Signed in';
   const handle = user.githubLogin && user.githubLogin !== name ? `@${user.githubLogin}` : null;

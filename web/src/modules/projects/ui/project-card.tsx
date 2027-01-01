@@ -41,7 +41,23 @@ export function ProjectCard({
         {role && <Badge variant="outline">{role}</Badge>}
       </div>
 
-      <dl className="border-border grid grid-cols-3 gap-2 border-t pt-3">
+      {(stats.live > 0 || stats.blocked > 0) && (
+        <div className="flex flex-wrap gap-2">
+          {stats.live > 0 && (
+            <span className="bg-live/10 text-live inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium">
+              <span aria-hidden="true" className="bg-live size-1.5 rounded-full" />
+              {stats.live} live
+            </span>
+          )}
+          {stats.blocked > 0 && (
+            <span className="bg-destructive/10 text-destructive rounded-full px-2 py-0.5 text-xs font-medium">
+              {stats.blocked} blocked
+            </span>
+          )}
+        </div>
+      )}
+
+      <dl className="border-border mt-auto grid grid-cols-3 gap-2 border-t pt-3">
         <Stat label="Sessions" value={stats.sessions} />
         <Stat label="Members" value={stats.members} />
         <Stat
@@ -49,21 +65,6 @@ export function ProjectCard({
           value={stats.lastActivityAt ? formatRelativeTime(stats.lastActivityAt, now) : '—'}
         />
       </dl>
-
-      {(stats.live > 0 || stats.blocked > 0) && (
-        <div className="flex flex-wrap gap-2">
-          {stats.live > 0 && (
-            <span className="bg-live/10 text-live rounded px-1.5 py-0.5 text-xs">
-              {stats.live} live
-            </span>
-          )}
-          {stats.blocked > 0 && (
-            <span className="bg-destructive/10 text-destructive rounded px-1.5 py-0.5 text-xs">
-              {stats.blocked} blocked
-            </span>
-          )}
-        </div>
-      )}
     </Link>
   );
 }

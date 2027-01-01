@@ -2,6 +2,8 @@
 
 import { useMemo, useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
+import { ArrowDownToLine, ArrowUpToLine } from 'lucide-react';
+import { Button } from '@/shared/ui/button';
 import { useStream } from '../hooks/use-transcript';
 import { buildToolResultMap, visibleEntries } from '../lib/correlate';
 import type { ManifestChunk } from '../lib/fetch-transcript';
@@ -60,34 +62,60 @@ export function TranscriptView({ apiUrl, chunks }: { apiUrl: string; chunks: Man
   const items = virtualizer.getVirtualItems();
 
   return (
-    <div
-      ref={parentRef}
-      className="h-[70vh] overflow-y-auto pr-2 lg:h-[calc(100vh-6rem)]"
-      data-testid="transcript-scroll"
-    >
-      <div style={{ height: virtualizer.getTotalSize(), position: 'relative', width: '100%' }}>
-        {items.map((item) => (
-          <div
-            key={item.key}
-            data-index={item.index}
-            ref={virtualizer.measureElement}
-            style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              width: '100%',
-              transform: `translateY(${item.start}px)`,
-            }}
-          >
-            <EntryRow
-              entry={visible[item.index]}
-              toolResults={toolResults}
-              showLabel={!sameSpeaker(visible[item.index - 1], visible[item.index])}
-            />
-          </div>
-        ))}
+    <div className="relative">
+      <div
+        ref={parentRef}
+        className="h-[70vh] min-h-96 overflow-y-auto pr-2 lg:h-[calc(100vh-16rem)]"
+        data-testid="transcript-scroll"
+      >
+        <div style={{ height: virtualizer.getTotalSize(), position: 'relative', width: '100%' }}>
+          {items.map((item) => (
+            <div
+              key={item.key}
+              data-index={item.index}
+              ref={virtualizer.measureElement}
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                width: '100%',
+                transform: `translateY(${item.start}px)`,
+              }}
+            >
+              <EntryRow
+                entry={visible[item.index]}
+                toolResults={toolResults}
+                showLabel={!sameSpeaker(visible[item.index - 1], visible[item.index])}
+              />
+            </div>
+          ))}
+        </div>
+        {loading && <p className="text-muted-foreground py-2 text-center text-xs">Loading more…</p>}
       </div>
-      {loading && <p className="text-muted-foreground py-2 text-center text-xs">Loading more…</p>}
+      {/* Resuming is about where the session got to, so the end is one click away. */}
+      {visible.length > 10 && (
+        <div className="absolute right-4 bottom-3 flex gap-1">
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            aria-label="Jump to start"
+            title="Jump to start"
+            onClick={() => virtualizer.scrollToIndex(0)}
+          >
+            <ArrowUpToLine aria-hidden="true" />
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => virtualizer.scrollToIndex(visible.length - 1, { align: 'end' })}
+          >
+            <ArrowDownToLine aria-hidden="true" />
+            Jump to latest
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

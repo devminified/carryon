@@ -1,3 +1,4 @@
+import { buttonVariants } from '@/shared/ui/button';
 import { LogoMark } from '@/shared/ui/logo';
 
 export default function NotFound() {
@@ -7,6 +8,11 @@ export default function NotFound() {
         <LogoMark className="size-6" />
       </span>
       <p className="text-muted-foreground text-sm">This page could not be found.</p>
+      {/* A plain anchor: this page must work even if its scripts don't run. */}
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+      <a href="/" className={buttonVariants({ variant: 'outline' })}>
+        Back to projects
+      </a>
     </main>
   );
 }

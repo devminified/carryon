@@ -34,6 +34,9 @@ export default function LoginPage() {
           <p className="text-muted-foreground flex items-center gap-2 text-xs">
             by <DevminifiedLogo />
           </p>
+          <p className="text-foreground text-sm text-balance">
+            Pick up a teammate&apos;s Claude Code session where they left off.
+          </p>
           <p className="text-muted-foreground text-sm">
             Sign in with your Devminified GitHub account.
           </p>

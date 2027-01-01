@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getProjectForCurrentUser, listProjectsForCurrentUser } from '@/modules/projects/data/queries';
+import {
+  getProjectForCurrentUser,
+  listProjectsForCurrentUser,
+} from '@/modules/projects/data/queries';
 import { ProjectSwitcher } from '@/modules/projects/ui/project-switcher';
 import {
   findSessionsByFile,
@@ -20,7 +23,9 @@ import type {
 import { SESSION_OUTCOMES, SESSION_STATUSES } from '@/modules/sessions/types';
 import { getCurrentRole } from '@/shared/lib/auth';
 import { Button } from '@/shared/ui/button';
+import { EmptyState } from '@/shared/ui/empty-state';
 import { PageHeader } from '@/shared/ui/page-header';
+import { Steps } from '@/shared/ui/steps';
 
 function decodeCursor(raw: string | undefined): SessionListCursor | undefined {
   if (!raw) return undefined;
@@ -85,6 +90,32 @@ export default async function ProjectPage({
     listProjectsForCurrentUser(),
   ]);
   const isAdmin = role === 'admin';
+  const filtered = Object.values(filters).some(Boolean);
+  const emptyState = filtered ? (
+    <EmptyState
+      action={
+        <Button asChild variant="outline">
+          <Link href={`/p/${projectId}`}>Show all sessions</Link>
+        </Button>
+      }
+    >
+      No sessions match these filters.
+    </EmptyState>
+  ) : (
+    <EmptyState
+      action={
+        <Steps
+          steps={[
+            { text: 'Sign in on your machine.', command: 'carryon login' },
+            { text: 'Add the capture hooks (once per machine).', command: 'carryon install' },
+            { text: `Use Claude Code in a clone of ${project.git_remote}.` },
+          ]}
+        />
+      }
+    >
+      No sessions yet. They appear here as soon as someone works in this repository.
+    </EmptyState>
+  );
 
   const nextParams = new URLSearchParams(
     Object.entries({ ...sp }).filter(([k, v]) => v && k !== 'cursor') as [string, string][],
@@ -101,7 +132,12 @@ export default async function ProjectPage({
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title="Sessions" actions={<ProjectSwitcher projects={projects} />} />
+      <PageHeader
+        title="Sessions"
+        description={project.git_remote}
+        back={{ href: '/', label: 'All projects' }}
+        actions={<ProjectSwitcher projects={projects} />}
+      />
       <SessionFilters developers={developers} branches={branches} />
       <SessionTable
         projectId={projectId}
@@ -109,6 +145,8 @@ export default async function ProjectPage({
         filters={filters}
         isFirstPage={!cursor}
         isAdmin={isAdmin}
+        canPull={role === 'admin' || role === 'resumer'}
+        emptyState={emptyState}
         now={now}
       />
       {nextCursor && (

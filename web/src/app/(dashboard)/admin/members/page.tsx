@@ -40,6 +40,10 @@ export default async function AdminMembersPage({
   return (
     <AdminPageShell>
       <ProjectPicker projects={projects} />
+      <p className="text-muted-foreground mt-3 text-xs">
+        A viewer reads sessions. A resumer can also pull and resume them. An admin can also manage
+        members and delete sessions.
+      </p>
       <MembersTable members={members} />
       <AddMemberForm projectId={projectId} />
     </AdminPageShell>

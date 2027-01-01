@@ -1,7 +1,7 @@
 import { EmptyState } from '@/shared/ui/empty-state';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table';
 import { TableCard } from '@/shared/ui/table-card';
-import { formatRelativeTime } from '@/shared/lib/format/date';
+import { RelativeTime } from '@/shared/ui/relative-time';
 import { formatBytes } from '@/shared/lib/format/bytes';
 import { Badge } from '@/shared/ui/badge';
 import { StatTile } from '@/shared/ui/stat-tile';
@@ -27,7 +27,7 @@ export function AgentsTable({ heartbeats }: { heartbeats: HeartbeatWithLogin[] }
   }
 
   // A Server Component renders exactly once, server-side — computing
-  // `now` here (rather than defaulting inside formatRelativeTime,
+  // `now` here (rather than defaulting inside RelativeTime,
   // CO-601) is always safe, never hydrated against a second instant.
   const now = new Date();
   const count = (status: HeartbeatWithLogin['status']) =>
@@ -79,15 +79,21 @@ export function AgentsTable({ heartbeats }: { heartbeats: HeartbeatWithLogin[] }
                 </TableCell>
                 <TableCell>{h.os ?? '—'}</TableCell>
                 <TableCell>{h.version}</TableCell>
-                <TableCell title={h.last_seen_at}>
-                  {formatRelativeTime(h.last_seen_at, now)}
+                <TableCell>
+                  <RelativeTime iso={h.last_seen_at} now={now} />
                 </TableCell>
-                <TableCell title={h.last_upload_at ?? undefined}>
-                  {h.last_upload_at ? formatRelativeTime(h.last_upload_at, now) : '—'}
+                <TableCell>
+                  {h.last_upload_at ? <RelativeTime iso={h.last_upload_at} now={now} /> : '—'}
                 </TableCell>
                 <TableCell>{formatBytes(h.bytes_behind)}</TableCell>
-                <TableCell>{h.blocked_sessions}</TableCell>
-                <TableCell>{h.upload_errors}</TableCell>
+                <TableCell
+                  className={h.blocked_sessions > 0 ? 'text-destructive font-medium' : undefined}
+                >
+                  {h.blocked_sessions}
+                </TableCell>
+                <TableCell className={h.upload_errors > 0 ? 'text-warning font-medium' : undefined}>
+                  {h.upload_errors}
+                </TableCell>
                 <TableCell>{h.redactions_applied}</TableCell>
                 <TableCell>
                   <Badge className={STATUS_CLASS[h.status]}>{STATUS_LABEL[h.status]}</Badge>

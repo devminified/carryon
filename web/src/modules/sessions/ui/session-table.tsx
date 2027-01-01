@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import Link from 'next/link';
-import { Pin } from 'lucide-react';
+import { Pin, Sparkles } from 'lucide-react';
 import type { ColumnDef } from '@tanstack/react-table';
 import { useLiveSessions } from '../hooks/use-live-sessions';
 import { LiveDot } from './live-dot';
@@ -12,8 +12,10 @@ import { ResummarizeButton } from './resummarize-button';
 import { formatRelativeTime } from '@/shared/lib/format/date';
 import { formatBytes } from '@/shared/lib/format/bytes';
 import { AI_ENABLED } from '@/shared/lib/ai-enabled';
+import { Avatar } from '@/shared/ui/avatar';
+import { CopyCommand } from '@/shared/ui/copy-command';
 import { DataTable } from '@/shared/ui/data-table';
-import { EmptyState } from '@/shared/ui/empty-state';
+import { RelativeTime } from '@/shared/ui/relative-time';
 import { LIVE_ACTIVITY_WINDOW_MS, type SessionListFilters, type SessionListItem } from '../types';
 
 // CO-704: columns live here, not a separate session-table-columns.tsx
@@ -26,10 +28,11 @@ import { LIVE_ACTIVITY_WINDOW_MS, type SessionListFilters, type SessionListItem 
 function useSessionColumns(
   projectId: string,
   isAdmin: boolean,
+  canPull: boolean,
   now: Date,
 ): ColumnDef<SessionListItem>[] {
-  return useMemo(
-    () => [
+  return useMemo(() => {
+    const columns: ColumnDef<SessionListItem>[] = [
       {
         id: 'pinned',
         header: () => <span className="sr-only">Pinned</span>,
@@ -48,7 +51,7 @@ function useSessionColumns(
       {
         id: 'session',
         header: 'Session',
-        meta: { cellClassName: 'whitespace-normal min-w-72 py-3' },
+        meta: { cellClassName: 'whitespace-normal min-w-36 sm:min-w-72 py-3' },
         cell: ({ row }) => {
           const s = row.original;
           return (
@@ -69,9 +72,10 @@ function useSessionColumns(
                   “{s.matchingPassage}”
                 </p>
               )}
-              <div className="text-muted-foreground mt-1 flex items-center gap-1 text-xs">
+              <div className="text-muted-foreground mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                 {s.summary && (
-                  <span>
+                  <span className="inline-flex items-center gap-1">
+                    <Sparkles aria-hidden="true" className="size-3" />
                     AI-generated
                     {s.summarizedAt && ` · ${formatRelativeTime(s.summarizedAt, now)}`}
                     {s.filesTouched.length > 0 && (
@@ -83,10 +87,11 @@ function useSessionColumns(
                   </span>
                 )}
                 {isAdmin && AI_ENABLED && (
-                  <>
-                    {s.summary && <span>·</span>}
+                  // Out of the way until the row is hovered or focused.
+                  // Always shown on touch screens, and while it has an error.
+                  <span className="pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-within:opacity-100 pointer-fine:has-[p]:opacity-100">
                     <ResummarizeButton sessionId={s.id} projectId={projectId} />
-                  </>
+                  </span>
                 )}
               </div>
             </>
@@ -96,53 +101,82 @@ function useSessionColumns(
       {
         id: 'developer',
         header: 'Developer',
-        meta: { cellClassName: 'text-foreground' },
-        cell: ({ row }) => row.original.ownerLogin ?? '—',
+        meta: {
+          headClassName: 'hidden sm:table-cell',
+          cellClassName: 'hidden sm:table-cell text-foreground',
+        },
+        cell: ({ row }) => {
+          const login = row.original.ownerLogin;
+          return login ? (
+            <span className="inline-flex items-center gap-2">
+              <Avatar name={login} className="size-6 text-[10px]" />
+              {login}
+            </span>
+          ) : (
+            '—'
+          );
+        },
       },
       {
         id: 'branch',
         header: 'Branch',
-        meta: { cellClassName: 'text-foreground' },
+        meta: {
+          headClassName: 'hidden md:table-cell',
+          cellClassName: 'hidden md:table-cell text-foreground font-mono text-xs',
+        },
         cell: ({ row }) => row.original.branch ?? '—',
       },
       {
-        id: 'status',
-        header: 'Status',
+        id: 'state',
+        header: 'State',
         cell: ({ row }) => {
           const s = row.original;
           const live =
             s.status === 'live' &&
             now.getTime() - new Date(s.lastActivityAt).getTime() < LIVE_ACTIVITY_WINDOW_MS;
           return (
-            <span className="text-foreground inline-flex items-center gap-1.5">
-              <LiveDot live={live} />
-              {s.status}
+            <span className="text-foreground inline-flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
+              <span className="inline-flex items-center gap-1.5">
+                <LiveDot live={live} />
+                {s.status === 'live' ? 'Live' : 'Ended'}
+              </span>
+              <OutcomeBadge outcome={s.outcome} blockedReason={s.blockedReason} />
             </span>
           );
         },
       },
       {
-        id: 'outcome',
-        header: 'Outcome',
-        cell: ({ row }) => (
-          <OutcomeBadge outcome={row.original.outcome} blockedReason={row.original.blockedReason} />
-        ),
-      },
-      {
         id: 'lastActivity',
         header: 'Last activity',
-        meta: { cellClassName: 'text-foreground' },
-        cell: ({ row }) => formatRelativeTime(row.original.lastActivityAt, now),
+        meta: { cellClassName: 'text-muted-foreground' },
+        cell: ({ row }) => <RelativeTime iso={row.original.lastActivityAt} now={now} />,
       },
       {
         id: 'size',
         header: 'Size',
-        meta: { cellClassName: 'text-foreground' },
+        meta: {
+          headClassName: 'hidden xl:table-cell',
+          cellClassName: 'hidden xl:table-cell text-muted-foreground tabular-nums',
+        },
         cell: ({ row }) => formatBytes(row.original.totalBytes),
       },
-    ],
-    [projectId, isAdmin, now],
-  );
+    ];
+    if (canPull) {
+      columns.push({
+        id: 'pull',
+        header: () => <span className="sr-only">Resume</span>,
+        meta: { headClassName: 'w-8' },
+        cell: ({ row }) => (
+          <CopyCommand
+            iconOnly
+            label="Copy pull command"
+            command={`carryon pull ${row.original.id}`}
+          />
+        ),
+      });
+    }
+    return columns;
+  }, [projectId, isAdmin, canPull, now]);
 }
 
 export function SessionTable({
@@ -151,6 +185,8 @@ export function SessionTable({
   filters,
   isFirstPage,
   isAdmin,
+  canPull,
+  emptyState,
   now: initialNow,
 }: {
   projectId: string;
@@ -161,6 +197,10 @@ export function SessionTable({
   // (admins_can_update_sessions) is still the real enforcement if this
   // ever disagreed with the server's own view of the caller's role.
   isAdmin: boolean;
+  // Viewers can read a session but not pull it (auth.md's role table).
+  canPull: boolean;
+  // Built by the page, which knows whether filters are applied.
+  emptyState: React.ReactNode;
   // CO-601: server-computed timestamp, see use-live-sessions.ts's own
   // comment for why this can't be computed client-side in this
   // component without risking a hydration mismatch.
@@ -173,7 +213,7 @@ export function SessionTable({
     isFirstPage,
     initialNow,
   );
-  const columns = useSessionColumns(projectId, isAdmin, now);
+  const columns = useSessionColumns(projectId, isAdmin, canPull, now);
 
   // Invisible, unstyled marker — exists only so the e2e suite can wait
   // for a real Realtime subscription to actually be live before
@@ -193,7 +233,7 @@ export function SessionTable({
         columns={columns}
         data={items}
         getRowId={(item) => item.id}
-        emptyState={<EmptyState>No sessions match these filters.</EmptyState>}
+        emptyState={emptyState}
       />
     </>
   );

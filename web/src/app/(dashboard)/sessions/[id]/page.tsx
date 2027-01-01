@@ -3,6 +3,7 @@ import { getSessionFamily, getSessionTranscript } from '@/modules/sessions/viewe
 import { groupChunksByStream } from '@/modules/sessions/viewer/lib/group-chunks';
 import { FamilyTree } from '@/modules/sessions/viewer/ui/family-tree';
 import { FamilyTreeSkeleton } from '@/modules/sessions/viewer/ui/family-tree-skeleton';
+import { SessionHeader } from '@/modules/sessions/viewer/ui/session-header';
 import { SidePanel } from '@/modules/sessions/viewer/ui/side-panel';
 import { SubagentStreams } from '@/modules/sessions/viewer/ui/subagent-streams';
 import { TranscriptView } from '@/modules/sessions/viewer/ui/transcript-view';
@@ -45,7 +46,8 @@ export default async function SessionViewerPage({ params }: { params: Promise<{ 
   // admin of its project. Depends on session.projectId, so this can't
   // join the Promise.all above.
   const role = currentUser ? await getCurrentRole(session.projectId) : null;
-  const canRename = !!currentUser && (currentUser.githubLogin === session.ownerLogin || role === 'admin');
+  const canRename =
+    !!currentUser && (currentUser.githubLogin === session.ownerLogin || role === 'admin');
 
   const byStream = groupChunksByStream(chunks);
   const mainChunks = byStream.main ?? [];
@@ -61,21 +63,28 @@ export default async function SessionViewerPage({ params }: { params: Promise<{ 
   const now = new Date().toISOString();
 
   return (
-    <div className="flex flex-col gap-6 lg:flex-row">
-      <div className="min-w-0 flex-1">
-        <TranscriptView apiUrl={apiUrl} chunks={mainChunks} />
-        <SubagentStreams apiUrl={apiUrl} streams={byStream} />
-      </div>
-      <SidePanel
+    <div className="flex flex-col gap-4">
+      <SessionHeader
         session={session}
-        familyTree={
-          <Suspense fallback={<FamilyTreeSkeleton />}>
-            <FamilyTreeSection sessionId={sessionId} now={now} />
-          </Suspense>
-        }
         canRename={canRename}
+        canPull={role === 'admin' || role === 'resumer'}
         now={now}
       />
+      <div className="flex flex-col gap-6 lg:flex-row">
+        <div className="min-w-0 flex-1">
+          <TranscriptView apiUrl={apiUrl} chunks={mainChunks} />
+          <SubagentStreams apiUrl={apiUrl} streams={byStream} />
+        </div>
+        <SidePanel
+          session={session}
+          familyTree={
+            <Suspense fallback={<FamilyTreeSkeleton />}>
+              <FamilyTreeSection sessionId={sessionId} now={now} />
+            </Suspense>
+          }
+          now={now}
+        />
+      </div>
     </div>
   );
 }

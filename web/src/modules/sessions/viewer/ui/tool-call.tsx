@@ -1,7 +1,18 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import {
+  Bot,
+  ChevronDown,
+  ChevronRight,
+  FileText,
+  Globe,
+  Pencil,
+  Search,
+  Terminal,
+  Wrench,
+  type LucideIcon,
+} from 'lucide-react';
 import { rawType } from '../lib/display';
 import type { ContentBlock } from '../lib/parse-transcript';
 import { summarizeToolCall } from '../lib/tool-summary';
@@ -11,6 +22,17 @@ import { HighlightedPre } from './highlighted-text';
 
 type ToolUseBlock = Extract<ContentBlock, { type: 'tool_use' }>;
 type ToolResultBlock = Extract<ContentBlock, { type: 'tool_result' }>;
+
+const TOOL_ICONS: Record<string, LucideIcon> = {
+  Read: FileText,
+  Edit: Pencil,
+  Write: Pencil,
+  Bash: Terminal,
+  Grep: Search,
+  Glob: Search,
+  WebFetch: Globe,
+  Task: Bot,
+};
 
 function resultText(content: ToolResultBlock['content']): string {
   if (typeof content === 'string') return content;
@@ -32,6 +54,7 @@ export function ToolCall({
 }) {
   const [open, setOpen] = useState(false);
   const summary = summarizeToolCall(toolUse, result);
+  const ToolIcon = TOOL_ICONS[toolUse.name] ?? Wrench;
   const isEdit =
     toolUse.name === 'Edit' &&
     typeof toolUse.input.old_string === 'string' &&
@@ -47,6 +70,7 @@ export function ToolCall({
         className="text-muted-foreground h-auto w-full justify-start gap-2 rounded-none px-2 py-1 text-left text-xs font-normal"
       >
         {open ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" />}
+        <ToolIcon aria-hidden="true" />
         <span title={summary} className="min-w-0 truncate font-mono">
           {summary}
         </span>

@@ -6,7 +6,7 @@ import { useActionToast } from '@/shared/hooks/use-action-toast';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 
-// CO-405: renames a session from the side panel — shown only when the
+// CO-405: renames a session from the viewer's header — shown only when the
 // page has already determined the current viewer is the session's
 // owner or a project admin (see the page's own canRename computation).
 // RLS is still the real enforcement for the write itself, same as
@@ -35,29 +35,22 @@ export function RenameControl({ sessionId, title }: { sessionId: string; title: 
   }
 
   return (
-    <form action={handleSubmit} className="flex flex-col gap-1">
+    <form action={handleSubmit} className="flex flex-wrap items-center gap-2">
       <input type="hidden" name="sessionId" value={sessionId} />
       <Input
         key={optimisticTitle}
         name="title"
+        aria-label="Session title"
         defaultValue={optimisticTitle}
         placeholder="(untitled session)"
         maxLength={200}
         disabled={isPending}
-        className="h-auto px-1.5 py-1 text-sm font-semibold"
+        className="hover:border-input -ml-2 field-sizing-content h-9 w-auto max-w-full min-w-0 border-transparent px-2 text-xl font-semibold tracking-tight md:text-xl dark:bg-transparent"
       />
-      <div className="flex items-center gap-2">
-        <Button
-          type="submit"
-          variant="link"
-          size="xs"
-          disabled={isPending}
-          className="text-muted-foreground h-auto p-0 text-xs"
-        >
-          {isPending ? 'Saving…' : 'Rename'}
-        </Button>
-        {state?.error && <p className="text-destructive text-xs">{state.error}</p>}
-      </div>
+      <Button type="submit" variant="ghost" size="sm" disabled={isPending}>
+        {isPending ? 'Saving…' : 'Rename'}
+      </Button>
+      {state?.error && <p className="text-destructive w-full text-xs">{state.error}</p>}
     </form>
   );
 }
